@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mohan Jewellers</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#fff8e6;color:#333}
+header{background:#7a4a00;color:#fff;padding:15px;text-align:center}
+.box{background:#fff;margin:12px;padding:15px;border-radius:12px;box-shadow:0 2px 8px #ddd}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:16px}
+button{background:#b8860b;color:#fff;border:0;font-weight:bold}
+.tabs{display:flex;gap:5px;padding:10px}
+.tabs button{font-size:14px;padding:10px 2px}
+.item{border-bottom:1px solid #eee;padding:10px 0}
+.del{background:#c0392b;width:auto;padding:6px 12px;float:right}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h2>Mohan Jewellers</h2><div id="rateShow"></div></header>
+
+<div id="auth" class="box">
+<h3>Login / Account Banao</h3>
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password (6+ letter)">
+<button onclick="login()">Login</button>
+<button onclick="register()">Notun Account Banao</button>
+<p id="msg"></p>
+</div>
+
+<div id="app" class="hidden">
+<div class="tabs">
+<button onclick="show('stock')">Stock</button>
+<button onclick="show('bill')">Bill</button>
+<button onclick="show('baki')">Baki</button>
+<button onclick="show('rate')">Sonar Dam</button>
+</div>
+
+<div id="stock" class="box page">
+<h3>Stock Add</h3>
+<input id="sName" placeholder="Jiniser naam (Chain, Ring)">
+<select id="sType"><option>Sona</option><option>Rupa</option><option>Onno</option></select>
+<input id="sWeight" type="number" step="0.001" placeholder="Ojon (gram)">
+<input id="sPrice" type="number" placeholder="Dam (taka)">
+<button onclick="addData('stock',{name:v('sName'),type:v('sType'),weight:v('sWeight'),price:v('sPrice')})">Save Stock</button>
+<div id="stockList"></div>
+</div>
+
+<div id="bill" class="box page hidden">
+<h3>Bill / Bikri</h3>
+<input id="bCustomer" placeholder="Customer naam">
+<input id="bItem" placeholder="Jinis">
+<input id="bAmount" type="number" placeholder="Mot taka">
+<input id="bPaid" type="number" placeholder="Joma diyeche">
+<button onclick="addData('bills',{customer:v('bCustomer'),item:v('bItem'),amount:v('bAmount'),paid:v('bPaid')})">Save Bill</button>
+<div id="billList"></div>
+</div>
+
+<div id="baki" class="box page hidden">
+<h3>Baki Khata</h3>
+<input id="kName" placeholder="Naam">
+<input id="kAmount" type="number" placeholder="Baki taka">
+<input id="kNote" placeholder="Note">
+<button onclick="addData('baki',{name:v('kName'),amount:v('kAmount'),note:v('kNote')})">Save Baki</button>
+<div id="bakiList"></div>
+</div>
+
+<div id="rate" class="box page hidden">
+<h3>Ajker Dam (10 gram)</h3>
+<input id="goldRate" type="number" placeholder="Sona 22K dam">
+<input id="silverRate" type="number" placeholder="Rupa dam">
+<button onclick="saveRate()">Save Dam</button>
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,addDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyCLux4t-1BWsRxS7TPMETPvM7rDLobI1L8",authDomain:"mohanjewellers50.firebaseapp.com",projectId:"mohanjewellers50",storageBucket:"mohanjewellers50.firebasestorage.app",messagingSenderId:"692222785218",appId:"1:692222785218:web:69a6b72f83dc48f20b6d5b",measurementId:"G-6X6FXHHKLT"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+window.v=id=>document.getElementById(id).value;
+window.show=id=>{document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')};
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,v('email'),v('pass'))}catch(e){msg.textContent=e.message}};
+window.register=async()=>{try{await createUserWithEmailAndPassword(auth,v('email'),v('pass'))}catch(e){msg.textContent=e.message}};
+window.logout=()=>signOut(auth);
+window.addData=async(col,data)=>{await addDoc(collection(db,col),{...data,time:serverTimestamp()});alert('Save hoyeche')};
+window.delData=async(col,id)=>{if(confirm('Delete korba?'))await deleteDoc(doc(db,col,id))};
+window.saveRate=async()=>{await setDoc(doc(db,'settings','rate'),{gold:v('goldRate'),silver:v('silverRate')});alert('Dam save hoyeche')};
+
+onAuthStateChanged(auth,user=>{
+authBox(user);
+if(!user)return;
+listen('stock','stockList',d=>`<b>${d.name}</b> (${d.type})<br>${d.weight} gram, ₹${d.price}`);
+listen('bills','billList',d=>`<b>${d.customer}</b><br>${d.item}, Mot ₹${d.amount}, Joma ₹${d.paid}, Baki ₹${d.amount-d.paid}`);
+listen('baki','bakiList',d=>`<b>${d.name}</b><br>Baki ₹${d.amount}<br>${d.note||''}`);
+onSnapshot(doc(db,'settings','rate'),s=>{if(s.exists())rateShow.textContent=`Sona ₹${s.data().gold} | Rupa ₹${s.data().silver}`});
+});
+function authBox(user){document.getElementById('auth').classList.toggle('hidden',!!user);document.getElementById('app').classList.toggle('hidden',!user)}
+function listen(col,el,fmt){
+onSnapshot(query(collection(db,col),orderBy('time','desc')),snap=>{
+document.getElementById(el).innerHTML=snap.docs.map(d=>`<div class="item"><button class="del" onclick="delData('${col}','${d.id}')">Delete</button>${fmt(d.data())}</div>`).join('');
+})}
+</script>
+</body>
+</html>
