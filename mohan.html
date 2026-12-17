@@ -1,79 +1,35 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mohan Jewellers</title>
-<style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#111;color:#fff;padding:12px}
-.header{text-align:center;background:#1a1a1a;border:2px solid #d4af37;border-radius:12px;padding:14px;margin-bottom:12px}
-.header h1{color:#d4af37;margin:0;font-size:23px}.card{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:13px;color:#d4af37;margin:11px 0 5px}
-input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #444;background:#2a2a2a;color:#fff;font-size:15px}
-.row{display:flex;gap:10px}.row>div{flex:1}
-button{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;margin-top:12px}
-.gold{background:#d4af37;color:#000}.green{background:#1db954;color:#fff}.blue{background:#2196F3;color:#fff}.red{background:#e53935;color:#fff}
-.order{background:#252525;border:1px solid #444;border-radius:10px;padding:12px;margin-top:10px}.order b{color:#d4af37}
-.calc{background:#000;border:1px dashed #d4af37;border-radius:10px;padding:12px;margin-top:14px;line-height:1.9}
-#preview{width:100%;max-height:260px;object-fit:contain;border:2px solid #d4af37;border-radius:10px;margin-top:10px;display:none;background:#000}
-.order img{width:100%;max-height:200px;object-fit:contain;border-radius:8px;margin:8px 0;background:#000}
-@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:15px}}
-#printArea{display:none}
-</style></head><body>
-<div class="header"><h1>✦ MOHAN JEWELLERS ✦</h1><p>Gold Shop App - V4</p><p id="today"></p></div>
-
-<div class="card"><h3 style="margin:0;color:#d4af37">Today Gold Rate - Kathmandu</h3>
-<p id="rateDate" style="color:#aaa;font-size:13px"></p>
-<label>Ajker Rate - 1 Tola (Rs.)</label>
-<input id="rate" type="number" placeholder="Ex: 249900" oninput="saveRate();calc()">
-<p style="color:#aaa;font-size:13px">Sokal 10tar rate tai likho, sara din ei rate thakbe.</p></div>
-
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mohan Jewellers</title><style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#111;color:#fff;padding:12px}.header{text-align:center;background:#1a1a1a;border:2px solid #d4af37;border-radius:12px;padding:14px;margin-bottom:12px}.header h1{color:#d4af37;margin:0;font-size:23px}.card{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:12px}label{display:block;font-size:13px;color:#d4af37;margin:11px 0 5px}input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #444;background:#2a2a2a;color:#fff;font-size:15px}.row{display:flex;gap:10px}.row>div{flex:1}button{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;margin-top:12px}.gold{background:#d4af37;color:#000}.red{background:#e53935;color:#fff}.order{background:#252525;border:1px solid #444;border-radius:10px;padding:12px;margin-top:10px;line-height:1.7}.order b{color:#d4af37}.calc{background:#000;border:1px dashed #d4af37;border-radius:10px;padding:12px;margin-top:14px;line-height:1.9}@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:15px}}#printArea{display:none}</style></head><body>
+<div class="header"><h1>✦ MOHAN JEWELLERS ✦</h1><p>Gold Shop App</p><p id="today"></p></div>
+<div class="card"><h3 style="margin:0;color:#d4af37">Today Gold Rate - Kathmandu</h3><label>Ajker Rate - 1 Tola (Rs.)</label><input id="rate" type="number" placeholder="Ex: 249900" oninput="saveRate();calc()"></div>
 <div class="card"><h3 style="margin:0;color:#d4af37">New Order</h3>
 <label>Customer Name</label><input id="cname">
 <label>Phone Number</label><input id="phone" type="tel">
 <label>Address</label><input id="address">
 <div class="row"><div><label>Item</label><select id="item"><option>Necklace</option><option>Churi / Bangle</option><option>Ring</option><option>Earring</option><option>Bracelet</option><option>Chain</option><option>Other</option></select></div>
 <div><label>Karat</label><select id="karat" onchange="calc()"><option value="24">24K</option><option value="22">22K</option><option value="21">21K</option><option value="18">18K</option></select></div></div>
-
-<label>Weight Category</label>
-<select id="unit" onchange="toggleUnit();calc()"><option value="tola">Tola / Lal</option><option value="gram">Gram</option></select>
-<div id="tolaBox" class="row"><div><label>Tola</label><input id="tola" type="number" step="0.01" oninput="calc()"></div>
-<div><label>Lal</label><input id="lal" type="number" step="0.01" oninput="calc()"></div></div>
+<label>Weight Category</label><select id="unit" onchange="toggleUnit();calc()"><option value="tola">Tola / Lal</option><option value="gram">Gram</option></select>
+<div id="tolaBox" class="row"><div><label>Tola</label><input id="tola" type="number" step="0.01" oninput="calc()"></div><div><label>Lal</label><input id="lal" type="number" step="0.01" oninput="calc()"></div></div>
 <div id="gramBox" style="display:none"><label>Gram</label><input id="gram" type="number" step="0.001" oninput="calc()"></div>
-
 <label>Jharti %</label><input id="jharti" type="number" step="0.01" placeholder="Ex: 5" oninput="calc()">
-<label>Jala / Making Charge (Rs. Fixed)</label><input id="jala" type="number" placeholder="Ex: 5000" oninput="calc()">
-<label>Stone Charge (Rs.)</label><input id="stone" type="number" placeholder="Ex: 2000" oninput="calc()">
+<label>Jala / Making Charge (Rs.)</label><input id="jala" type="number" oninput="calc()">
+<label>Stone Charge (Rs.)</label><input id="stone" type="number" oninput="calc()">
 <label>Delivery Date</label><input id="ddate" type="date">
 <label>Advance (Rs.)</label><input id="advance" type="number" oninput="calc()">
-
 <label>Design / Note</label><input id="note" placeholder="Ex: Lal pathor, lomba design">
-<label>Design Photo Upload</label>
-<input id="photoInput" type="file" accept="image/*" capture="environment" onchange="loadPhoto(event)">
-<img id="preview">
-<button class="red" onclick="removePhoto()">Photo Remove</button>
-
 <div class="calc" id="calcBox"></div>
 <button class="gold" onclick="saveOrder()">SAVE ORDER + PRINT SLIP</button></div>
-
-<div class="card"><h3 style="margin:0;color:#d4af37">Search Customer</h3>
-<input id="search" placeholder="Name / Phone..." oninput="render()"><div id="list"></div></div>
+<div class="card"><h3 style="margin:0;color:#d4af37">Search Customer</h3><input id="search" placeholder="Name / Phone..." oninput="render()"><div id="list"></div></div>
 <div id="printArea"></div>
-
 <script>
 let orders=JSON.parse(localStorage.getItem('mohan_orders')||'[]');
 let todayStr=new Date().toDateString();today.innerText=todayStr;
-let designPhoto='';
-let savedDate=localStorage.getItem('mohan_rate_date'),savedRate=localStorage.getItem('mohan_rate');
-if(savedDate===todayStr&&savedRate){rate.value=savedRate;rateDate.innerText='Ajker rate save ache: '+todayStr}
-else{rate.value='';rateDate.innerHTML='<b style="color:#ff5252">Notun din! Ajker rate dao.</b>'}
-function saveRate(){localStorage.setItem('mohan_rate',rate.value);localStorage.setItem('mohan_rate_date',todayStr);rateDate.innerText='Ajker rate save ache: '+todayStr}
+if(localStorage.getItem('mohan_rate_date')===todayStr)rate.value=localStorage.getItem('mohan_rate')||'';
+function saveRate(){localStorage.setItem('mohan_rate',rate.value);localStorage.setItem('mohan_rate_date',todayStr)}
 function toggleUnit(){tolaBox.style.display=unit.value==='tola'?'flex':'none';gramBox.style.display=unit.value==='gram'?'block':'none'}
-function loadPhoto(e){
- let file=e.target.files[0];if(!file)return;
- let reader=new FileReader();
- reader.onload=function(ev){
-  let img=new Image();
-  img.onload=function(){
-   let canvas=document.createElement('canvas');
-   let max=800,scale=Math.min(1,max/img.width);
-   canvas.width=img.width*scale;canvas.height=img.height*scale;
-   canvas.getContext('2d').draw
+function getCalc(){let r=+rate.value||0;let tolaW=unit.value==='tola'?(+tola.value||0)+(+lal.value||0)/100:(+gram.value||0)/11.664;let gold=r*tolaW*(+karat.value)/24;let jh=gold*(+jharti.value||0)/100;let total=gold+jh+(+jala.value||0)+(+stone.value||0);let due=total-(+advance.value||0);return{tolaW,gold,jh,total,due}}
+function calc(){let c=getCalc();calcBox.innerHTML='Ojon: '+c.tolaW.toFixed(3)+' Tola<br>Sonar Dam: Rs. '+Math.round(c.gold)+'<br>Jharti: Rs. '+Math.round(c.jh)+'<br><b>Total: Rs. '+Math.round(c.total)+'</b><br>Advance: Rs. '+(+advance.value||0)+'<br><b>Baki: Rs. '+Math.round(c.due)+'</b>'}
+function saveOrder(){if(!cname.value.trim()){alert('Customer Name lekho');return}if(!rate.value){alert('Age Ajker Rate lekho');return}let c=getCalc();let o={name:cname.value,phone:phone.value,address:address.value,item:item.value,karat:karat.value,tola:c.tolaW.toFixed(3),total:Math.round(c.total),advance:+advance.value||0,due:Math.round(c.due),ddate:ddate.value,note:note.value,date:todayStr};orders.unshift(o);localStorage.setItem('mohan_orders',JSON.stringify(orders));render();alert('Order Save Hoyeche!');printArea.innerHTML='<h2>MOHAN JEWELLERS</h2><p>Name: '+o.name+'<br>Phone: '+o.phone+'<br>Item: '+o.item+' '+o.karat+'K<br>Ojon: '+o.tola+' Tola<br>Total: Rs. '+o.total+'<br>Advance: Rs. '+o.advance+'<br>Baki: Rs. '+o.due+'<br>Delivery: '+o.ddate+'</p>';window.print()}
+function del(i){if(confirm('Delete korba?')){orders.splice(i,1);localStorage.setItem('mohan_orders',JSON.stringify(orders));render()}}
+function render(){let q=search.value.toLowerCase();list.innerHTML=orders.map((o,i)=>{if(q&&!(o.name+' '+o.phone).toLowerCase().includes(q))return'';return '<div class="order"><b>'+o.name+'</b> - '+o.phone+'<br>'+o.item+' '+o.karat+'K, '+o.tola+' Tola<br>Total: Rs. '+o.total+' | Advance: Rs. '+o.advance+' | <b>Baki: Rs. '+o.due+'</b><br>Delivery: '+o.ddate+'<br>'+o.note+'<button class="red" onclick="del('+i+')">Delete</button></div>'}).join('')||'<p>Kono order nai</p>'}
+calc();render();
+</script></body></html>
