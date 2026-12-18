@@ -161,3 +161,22 @@ btn.onclick=function(){
 };
 })();
 </script>
+<script>
+(function(){
+var oldBs2ad=bs2ad;
+bs2ad=function(y,m,d){
+ var ad=oldBs2ad(y,m,d);
+ var dt=new Date(ad+'T00:00:00Z');
+ dt.setUTCDate(dt.getUTCDate()+1);
+ return dt.toISOString().slice(0,10);
+};
+setInterval(function(){
+ document.querySelectorAll('#list .c').forEach(function(c){
+   c.innerHTML=c.innerHTML.replace(/Delivery:\s*(\d{4}-\d{2}-\d{2})/g,function(all,ad){
+     var b=ad2bs(ad);
+     return 'Delivery: '+b.y+' '+BM[b.m]+' '+b.d;
+   });
+ });
+},500);
+})();
+</script>
