@@ -75,8 +75,8 @@ function loadCustomers(){
 function fillPhone(){
   if(custMap[name.value.trim()]) phone.value = custMap[name.value.trim()];
 }
-function fromGram(){ if(gram.value) laal.value=(gram.value/1.1664).toFixed(2); calc(); }
-function fromLaal(){ if(laal.value) gram.value=(laal.value*1.1664).toFixed(3); calc(); }
+function fromGram(){ if(gram.value) laal.value=(gram.value/0.11664).toFixed(2); calc(); }
+function fromLaal(){ if(laal.value) gram.value=(laal.value*0.11664).toFixed(3); calc(); }
 function calc(){
   let w=+gram.value, r=+rate.value;
   if(w && r) amount.value = Math.round(w/11.664*r);
