@@ -20,7 +20,8 @@ label{color:#ccc;font-size:14px}
 <body>
 <h2>🥇 Purchase Book</h2>
 
-<input id="name" placeholder="Customer Name">
+<input id="name" placeholder="Customer Name" list="customers" oninput="fillPhone()">
+<datalist id="customers"></datalist>
 <input id="phone" placeholder="Phone Number" type="tel">
 <select id="item">
 <option>Chain</option>
@@ -52,6 +53,28 @@ label{color:#ccc;font-size:14px}
 
 <script>
 let data = JSON.parse(localStorage.getItem('purchase')||'[]');
+let custMap = {};
+
+function collect(obj){
+  if(!obj || typeof obj!='object') return;
+  if(Array.isArray(obj)){ obj.forEach(collect); return; }
+  let n = obj.name || obj.customerName || obj.customer || obj.cname;
+  let p = obj.phone || obj.mobile || obj.number || obj.contact;
+  if(n && p) custMap[String(n).trim()] = String(p).trim();
+  Object.values(obj).forEach(collect);
+}
+function loadCustomers(){
+  custMap = {};
+  for(let i=0;i<localStorage.length;i++){
+    let k = localStorage.key(i);
+    try{ collect(JSON.parse(localStorage.getItem(k))); }catch(e){}
+  }
+  customers.innerHTML = Object.keys(custMap)
+    .map(n=>`<option value="${n}">`).join('');
+}
+function fillPhone(){
+  if(custMap[name.value.trim()]) phone.value = custMap[name.value.trim()];
+}
 function fromGram(){ if(gram.value) laal.value=(gram.value/1.1664).toFixed(2); calc(); }
 function fromLaal(){ if(laal.value) gram.value=(laal.value*1.1664).toFixed(3); calc(); }
 function calc(){
@@ -80,7 +103,7 @@ function add(photoData){
   try{ localStorage.setItem('purchase',JSON.stringify(data)); }
   catch(e){ alert('Photo too big, not saved'); return; }
   name.value=phone.value=gram.value=laal.value=rate.value=amount.value=photo.value='';
-  show();
+  loadCustomers(); show();
 }
 function del(id){
   if(!confirm('Delete this?'))return;
@@ -97,7 +120,7 @@ function show(){
   ${x.photo?`<br><img src="${x.photo}" onclick="window.open(this.src)">`:''}
   </div>`).join('');
 }
-show();
+loadCustomers(); show();
 </script>
 </body>
 </html>
