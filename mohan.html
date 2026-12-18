@@ -180,3 +180,37 @@ setInterval(function(){
 },500);
 })();
 </script>
+<script>
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');
+ if(!b||b.innerText.indexOf('Final Bill')<0)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var card=b.closest('.c');if(!card)return;
+ var t=card.innerText;
+ function get(re){var m=t.match(re);return m?m[1].trim():''}
+ var name=get(/^([^\n]+)/),phone=get(/Phone:\s*([^\n]+)/),del=get(/Delivery:\s*([^\n]+)/);
+ var tot=get(/Total Rs\.([\d,]+)/)||'0',due=get(/Due Rs\.([\d,]+)/)||'0';
+ var advNum=parseInt(tot.replace(/,/g,''))-parseInt(due.replace(/,/g,''));
+ var itemPart=t.split('Advance')[0];
+ var chunks=itemPart.split(';').filter(function(x){return x.indexOf('Lal')>=0});
+ var rows=chunks.map(function(x,i){
+   var nm=(x.match(/([A-Za-z][A-Za-z ]*\d*K?)/)||[])[1]||'Item';
+   var wt=(x.match(/([\d.]+)\s*Lal/)||[])[1]||'';
+   var rate=(x.match(/Rate[: ]*Rs\.?([\d,]+)/i)||x.match(/@\s*([\d,]+)/)||[])[1]||'';
+   var jh=(x.match(/Jharti[: ]*([\d.]+)\s*Lal/i)||[])[1]||'0';
+   var amts=x.match(/Rs\.([\d,]+)/g)||[];
+   var amt=amts.length?amts[amts.length-1].replace('Rs.',''):'';
+   return '<tr><td>'+(i+1)+'</td><td>'+nm.trim()+'</td><td>'+wt+' Lal</td><td>'+rate+'</td><td>'+jh+' Lal</td><td style="text-align:right">Rs.'+amt+'</td></tr>';
+ }).join('');
+ var w=window.open('','_blank');
+ w.document.write('<html><head><title>Final Bill</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px}.r{text-align:right}</style></head><body>'
+ +'<h2 style="text-align:center">FINAL BILL</h2>'
+ +'<p><b>Customer:</b> '+name+'<br><b>Phone:</b> '+phone+'<br><b>Delivery:</b> '+del+'</p>'
+ +'<table><tr><th>#</th><th>Item</th><th>Weight</th><th>Rate</th><th>Jharti</th><th>Amount</th></tr>'+rows
+ +'<tr><td colspan="5" class="r"><b>Total</b></td><td class="r"><b>Rs.'+tot+'</b></td></tr>'
+ +'<tr><td colspan="5" class="r">Advance</td><td class="r">Rs.'+advNum.toLocaleString('en-IN')+'</td></tr>'
+ +'<tr><td colspan="5" class="r"><b>Due</b></td><td class="r"><b>Rs.'+due+'</b></td></tr>'
+ +'</table><script>window.print()<\/script></body></html>');
+ w.document.close();
+},true);
+</script>
