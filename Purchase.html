@@ -21,9 +21,9 @@ label{color:#ccc;font-size:14px}
 <body>
 <h2>🥇 Purchase Book</h2>
 
-<input id="name" placeholder="Customer Name" list="customers" oninput="fillPhone()">
+<input id="cname" placeholder="Customer Name" list="customers" oninput="fillPhone()">
 <datalist id="customers"></datalist>
-<input id="phone" placeholder="Phone Number" type="tel">
+<input id="cphone" placeholder="Phone Number" type="tel">
 <select id="item">
 <option>Chain</option>
 <option>Bangle</option>
@@ -54,6 +54,7 @@ label{color:#ccc;font-size:14px}
 <div id="list"></div>
 
 <script>
+const $ = id => document.getElementById(id);
 let data = JSON.parse(localStorage.getItem('purchase')||'[]');
 let custMap = {};
 let photoData = '';
@@ -72,20 +73,20 @@ function loadCustomers(){
     let k = localStorage.key(i);
     try{ collect(JSON.parse(localStorage.getItem(k))); }catch(e){}
   }
-  customers.innerHTML = Object.keys(custMap)
+  $('customers').innerHTML = Object.keys(custMap)
     .map(n=>`<option value="${n}">`).join('');
 }
 function fillPhone(){
-  if(custMap[name.value.trim()]) phone.value = custMap[name.value.trim()];
+  if(custMap[$('cname').value.trim()]) $('cphone').value = custMap[$('cname').value.trim()];
 }
-function fromGram(){ if(gram.value) laal.value=(gram.value/0.11664).toFixed(2); calc(); }
-function fromLaal(){ if(laal.value) gram.value=(laal.value*0.11664).toFixed(3); calc(); }
+function fromGram(){ if($('gram').value) $('laal').value=($('gram').value/0.11664).toFixed(2); calc(); }
+function fromLaal(){ if($('laal').value) $('gram').value=($('laal').value*0.11664).toFixed(3); calc(); }
 function calc(){
-  let w=+gram.value, r=+rate.value;
-  if(w && r) amount.value = Math.round(w/11.664*r);
+  let w=+$('gram').value, r=+$('rate').value;
+  if(w && r) $('amount').value = Math.round(w/11.664*r);
 }
 function previewPhoto(){
-  let file = photo.files[0];
+  let file = $('photo').files[0];
   if(!file) return;
   let reader = new FileReader();
   reader.onload = function(e){
@@ -96,24 +97,24 @@ function previewPhoto(){
       c.width=img.width*s; c.height=img.height*s;
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
       photoData = c.toDataURL('image/jpeg',0.7);
-      preview.src = photoData;
-      preview.style.display = 'block';
+      $('preview').src = photoData;
+      $('preview').style.display = 'block';
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 }
 function save(){
-  if(!name.value || !amount.value){alert('Enter Name and Amount');return;}
+  if(!$('cname').value || !$('amount').value){alert('Enter Name and Amount');return;}
   data.unshift({id:Date.now(),date:new Date().toLocaleDateString(),
-    name:name.value,phone:phone.value,item:item.value,
-    gram:gram.value,laal:laal.value,carat:carat.value,
-    rate:rate.value,amount:amount.value,photo:photoData});
+    name:$('cname').value,phone:$('cphone').value,item:$('item').value,
+    gram:$('gram').value,laal:$('laal').value,carat:$('carat').value,
+    rate:$('rate').value,amount:$('amount').value,photo:photoData});
   try{ localStorage.setItem('purchase',JSON.stringify(data)); }
   catch(e){ alert('Photo too big, not saved'); data.shift(); return; }
   alert('Saved ✅');
-  name.value=phone.value=gram.value=laal.value=rate.value=amount.value=photo.value='';
-  photoData=''; preview.style.display='none';
+  ['cname','cphone','gram','laal','rate','amount','photo'].forEach(i=>$(i).value='');
+  photoData=''; $('preview').style.display='none';
   loadCustomers(); show();
 }
 function del(id){
@@ -122,8 +123,8 @@ function del(id){
   localStorage.setItem('purchase',JSON.stringify(data));show();
 }
 function show(){
-  let q=search.value.toLowerCase();
-  list.innerHTML=data.filter(x=>(x.name+x.phone).toLowerCase().includes(q))
+  let q=$('search').value.toLowerCase();
+  $('list').innerHTML=data.filter(x=>(x.name+x.phone).toLowerCase().includes(q))
   .map(x=>`<div class="card"><b>${x.name}</b> - ${x.phone}<br>
   ${x.item} | ${x.laal||''} Laal | ${x.gram||''}g | ${x.carat}<br>
   Rate: ${x.rate} | <span class="total">Rs. ${x.amount}</span><br>
