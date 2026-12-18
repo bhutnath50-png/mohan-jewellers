@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohan Jewellers - Purchase</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:15px}
+h2{color:gold;text-align:center}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #555;background:#222;color:#fff;font-size:16px;box-sizing:border-box}
+button{background:gold;color:#000;font-weight:bold;border:none}
+.card{background:#1e1e1e;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #444}
+.del{background:#c0392b;color:#fff;width:auto;padding:6px 12px}
+.total{color:gold;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>🛒 Purchase - Purono Sona Kena</h2>
+
+<input id="name" placeholder="Customer er nam">
+<input id="phone" placeholder="Phone number" type="tel">
+<input id="item" placeholder="Ki jinish (chain, bangle, ring)">
+<input id="weight" placeholder="Ojon (gram)" type="number" step="0.001" oninput="calc()">
+<select id="carat">
+<option>24K</option><option selected>22K</option><option>18K</option><option>Silver</option>
+</select>
+<input id="rate" placeholder="Rate (per tola)" type="number" oninput="calc()">
+<input id="amount" placeholder="Mot koto taka dile" type="number">
+<button onclick="save()">💾 Save Purchase</button>
+
+<input id="search" placeholder="🔍 Nam / phone diye khujo" oninput="show()">
+<div id="list"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('purchase')||'[]');
+function calc(){
+  let w=+weight.value, r=+rate.value;
+  if(w && r) amount.value = Math.round(w/11.664*r);
+}
+function save(){
+  if(!name.value || !amount.value){alert('Nam ar taka dao');return;}
+  data.unshift({id:Date.now(),date:new Date().toLocaleDateString(),
+    name:name.value,phone:phone.value,item:item.value,
+    weight:weight.value,carat:carat.value,rate:rate.value,amount:amount.value});
+  localStorage.setItem('purchase',JSON.stringify(data));
+  name.value=phone.value=item.value=weight.value=rate.value=amount.value='';
+  show();
+}
+function del(id){
+  if(!confirm('Delete korbe?'))return;
+  data=data.filter(x=>x.id!=id);
+  localStorage.setItem('purchase',JSON.stringify(data));show();
+}
+function show(){
+  let q=search.value.toLowerCase();
+  list.innerHTML=data.filter(x=>(x.name+x.phone).toLowerCase().includes(q))
+  .map(x=>`<div class="card"><b>${x.name}</b> - ${x.phone}<br>
+  ${x.item} | ${x.weight}g | ${x.carat}<br>
+  Rate: ${x.rate} | <span class="total">Rs. ${x.amount}</span><br>
+  ${x.date} <button class="del" onclick="del(${x.id})">Delete</button></div>`).join('');
+}
+show();
+</script>
+</body>
+</html>
