@@ -1,138 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order Book</title>
-<style>
-body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:15px}
-h2{color:gold;text-align:center}
-input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #555;background:#222;color:#fff;font-size:16px;box-sizing:border-box}
-button{background:gold;color:#000;font-weight:bold;border:none}
-.row{display:flex;gap:8px}
-.card{background:#1e1e1e;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #444}
-.del{background:#c0392b;color:#fff;width:auto;padding:6px 12px}
-.total{color:gold;font-weight:bold}
-label{color:#ccc;font-size:14px}
-#calcBox{background:#1e1e1e;border:1px solid gold;border-radius:10px;padding:12px;margin:10px 0;line-height:1.7}
-</style>
-</head>
-<body>
-<h2>📒 Order Book</h2>
-
-<input id="cname" placeholder="Customer Name" list="customers" oninput="fillPhone()">
-<datalist id="customers"></datalist>
-<input id="cphone" placeholder="Phone Number" type="tel">
-<input id="item" placeholder="Item (Chain / Bangle / Ring...)">
-<div class="row">
-<input id="laal" placeholder="Order Weight (Laal)" type="number" step="0.01" oninput="fromLaal()">
-<input id="gram" placeholder="Order Weight (Gram)" type="number" step="0.001" oninput="fromGram()">
-</div>
-<select id="carat" onchange="calc()">
-<option>24K</option><option selected>22K</option><option>18K</option>
-</select>
-<input id="rate" placeholder="Gold Rate (per tola)" type="number" oninput="calc()">
-<div class="row">
-<input id="jarti" placeholder="Jarti %" type="number" step="0.01" oninput="calc()">
-<input id="making" placeholder="Making Charge (Rs)" type="number" oninput="calc()">
-</div>
-
-<label>Advance</label>
-<div class="row">
-<input id="advCash" placeholder="Advance Cash" type="number" oninput="calc()">
-<input id="advQR" placeholder="Advance QR" type="number" oninput="calc()">
-<input id="advGold" placeholder="Advance Gold (Laal) 24K" type="number" step="0.01" oninput="calc()">
-</div>
-
-<div id="calcBox"></div>
-<button onclick="save()">💾 Save Order</button>
-
-<input id="search" placeholder="🔍 Search by Name / Phone" oninput="show()">
-<div id="list"></div>
-
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#111;color:#fff;padding:12px}h1{color:#d4af37;text-align:center}.logo{width:64px;height:64px;border:3px solid #d4af37;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;color:#d4af37}.c{background:#1e1e1e;border-radius:12px;padding:14px;margin-bottom:12px}.today{border:3px solid #e53935}.ib{border:1px solid #d4af37;border-radius:10px;padding:10px;margin-top:10px}label{display:block;font-size:13px;color:#d4af37;margin:8px 0 4px}input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#2a2a2a;color:#fff}.r{display:flex;gap:8px}.r>div{flex:1}button{width:100%;padding:12px;border:0;border-radius:10px;font-weight:bold;margin-top:10px}.g{background:#d4af37}.red{background:#e53935;color:#fff}.grn{background:#2e7d32;color:#fff}.bl{background:#1565c0;color:#fff}b{color:#d4af37}#pa{display:none}#main{display:none}@media print{body{background:#fff}body>*{display:none!important}#pa{display:block!important;margin:auto;color:#000;font-size:13px;line-height:1.6}#pa b{color:#000}#pa h2,#pa h3{text-align:center}#pa .logo{color:#000;border-color:#000}#pa table{width:100%;border-collapse:collapse}#pa td,#pa th{border:1px solid #000;padding:5px}.slip{width:54mm;font-family:monospace}}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body>
+<div class="logo">MJ</div><h1>MOHAN JEWELLERS</h1>
+<div class="c" id="loginBox"><b>Login</b><label>Email</label><input id="lem" type="email" value="mohanjewellers73@gmail.com"><label>Password</label><input id="lpw" type="password"><button class="g" onclick="login()">Login</button><small id="lmsg"></small></div>
+<div id="main"><div class="c"><b>Dashboard</b> <button onclick="bk2()">Backup</button> <div id="dash">Connecting...</div><button class="red" id="b1" onclick="mode=1;render()">Today's Order</button><button class="g" id="b2" onclick="mode=2;render()">Pending Payment Order</button><button class="bl" onclick="mode=0;render()">All Orders</button><button class="red" onclick="firebase.auth().signOut()">Logout</button></div>
+<div class="c"><b>Today's Gold Rate</b><label>Rate Per Tola</label><input id="rate" type="number" oninput="calc()"><small id="msg">Loading rate...</small></div>
+<div class="c"><b>New Order</b><label>Customer Name</label><input id="nm"><label>Phone</label><input id="ph"><label>Address</label><input id="ad"><div id="items"></div><button class="grn" onclick="addItem()">+ Add Item</button><label>Delivery Date</label><input id="dd" type="date"><div class="r"><div><label>Advance Cash</label><input id="ac" type="number" oninput="calc()"></div><div><label>Advance QR</label><input id="aq" type="number" oninput="calc()"></div><div><label>Advance Gold Lal (24K)</label><input id="ag" type="number" step="0.01" oninput="calc()"></div></div><div id="box"></div><button class="g" onclick="save()">Save Order</button></div>
+<div class="c"><b>Search</b><input id="q" oninput="render()"><div id="list"></div></div></div><div id="pa"></div>
 <script>
-const $ = id => document.getElementById(id);
-let data = JSON.parse(localStorage.getItem('orders')||'[]');
-let custMap = {};
-
-function collect(obj){
-  if(!obj || typeof obj!='object') return;
-  if(Array.isArray(obj)){ obj.forEach(collect); return; }
-  let n = obj.name || obj.customerName || obj.customer || obj.cname;
-  let p = obj.phone || obj.mobile || obj.number || obj.contact;
-  if(n && p) custMap[String(n).trim()] = String(p).trim();
-  Object.values(obj).forEach(collect);
-}
-function loadCustomers(){
-  custMap = {};
-  for(let i=0;i<localStorage.length;i++){
-    try{ collect(JSON.parse(localStorage.getItem(localStorage.key(i)))); }catch(e){}
-  }
-  $('customers').innerHTML = Object.keys(custMap).map(n=>`<option value="${n}">`).join('');
-}
-function fillPhone(){
-  if(custMap[$('cname').value.trim()]) $('cphone').value = custMap[$('cname').value.trim()];
-}
-function fromGram(){ if($('gram').value) $('laal').value=($('gram').value/0.11664).toFixed(2); calc(); }
-function fromLaal(){ if($('laal').value) $('gram').value=($('laal').value*0.11664).toFixed(3); calc(); }
-
-function hisab(){
-  let totalLaal = +$('laal').value || 0;
-  let advGold = +$('advGold').value || 0;
-  let bakiLaal = Math.max(0, totalLaal - advGold);
-  let rate = +$('rate').value || 0;
-  let perLaal = rate / 100;
-  let goldDam = bakiLaal * perLaal;
-  let jartiLaal = totalLaal * (+$('jarti').value||0) / 100;
-  let jartiDam = jartiLaal * perLaal;
-  let making = +$('making').value || 0;
-  let total = goldDam + jartiDam + making;
-  let adv = (+$('advCash').value||0) + (+$('advQR').value||0);
-  let due = total - adv;
-  return {totalLaal,advGold,bakiLaal,goldDam,jartiLaal,jartiDam,making,total,adv,due};
-}
-function calc(){
-  let h = hisab();
-  $('calcBox').innerHTML =
-    `Mot Gold: ${h.totalLaal} Laal<br>` +
-    `Advance Gold: ${h.advGold} Laal (24K)<br>` +
-    `Baki Gold: ${h.bakiLaal.toFixed(2)} Laal = Rs. ${Math.round(h.goldDam)}<br>` +
-    `Jarti: ${h.jartiLaal.toFixed(2)} Laal (mot gold er upor) = Rs. ${Math.round(h.jartiDam)}<br>` +
-    `Making: Rs. ${h.making}<br>` +
-    `<span class="total">Total: Rs. ${Math.round(h.total)}</span><br>` +
-    `Advance Cash+QR: Rs. ${h.adv}<br>` +
-    `<span class="total">Due: Rs. ${Math.round(h.due)}</span>`;
-}
-function save(){
-  if(!$('cname').value){alert('Enter Customer Name');return;}
-  let h = hisab();
-  data.unshift({id:Date.now(),date:new Date().toLocaleDateString(),
-    name:$('cname').value,phone:$('cphone').value,item:$('item').value,
-    laal:$('laal').value,gram:$('gram').value,carat:$('carat').value,
-    rate:$('rate').value,jarti:$('jarti').value,making:$('making').value,
-    advCash:$('advCash').value,advQR:$('advQR').value,advGold:$('advGold').value,
-    total:Math.round(h.total),due:Math.round(h.due)});
-  localStorage.setItem('orders',JSON.stringify(data));
-  alert('Saved ✅');
-  ['cname','cphone','item','laal','gram','rate','jarti','making','advCash','advQR','advGold']
-    .forEach(i=>$(i).value='');
-  calc(); loadCustomers(); show();
-}
-function del(id){
-  if(!confirm('Delete this?'))return;
-  data=data.filter(x=>x.id!=id);
-  localStorage.setItem('orders',JSON.stringify(data));show();
-}
-function show(){
-  let q=$('search').value.toLowerCase();
-  $('list').innerHTML=data.filter(x=>(x.name+x.phone).toLowerCase().includes(q))
-  .map(x=>`<div class="card"><b>${x.name}</b> - ${x.phone}<br>
-  ${x.item} | ${x.laal} Laal | ${x.gram}g | ${x.carat}<br>
-  Advance Gold: ${x.advGold||0} Laal | Cash: ${x.advCash||0} | QR: ${x.advQR||0}<br>
-  <span class="total">Total: Rs. ${x.total} | Due: Rs. ${x.due}</span><br>
-  ${x.date} <button class="del" onclick="del(${x.id})">Delete</button></div>`).join('');
-}
-loadCustomers(); calc(); show();
-</script>
-</body>
-</html>
+firebase.initializeApp({apiKey:"AIzaSyBxeviuuGdJTo7C0pd7cvMed7VpyqzsbEA",authDomain:"mohan-jewellers-7afff.firebaseapp.com",projectId:"mohan-jewellers-7afff",storageBucket:"mohan-jewellers-7afff.firebasestorage.app",messagingSenderId:"1009603900866",appId:"1:1009603900866:web:1e36c40555843de4e2d25b"});
+var db=firebase.firestore(),col=db.collection('orders'),O=[],mode=2,started=false;
+function agv(o){return o.advGoldVal||((+o.rate||0)*(o.advGold||0)/100)}
+function bk2(){let t='Backup List\n\n';O.forEach((o,i)=>{t+=(i+1)+'. '+o.name+' | '+(o.phone||'')+'\nMot: '+o.total+' Advance Cash: '+(o.advCash||0)+' QR: '+(o.advQR||0)+' Gold: '+(o.advGold||0)+' Lal Baki: '+o.due+'\nOrder: '+(o.odate||'')+' Delivery: '+(o.ddate||'')+'\n';(o.data||[]).forEach(x=>{t+=' - '+x.n+' '+x.k+'K '+x.lal+' Lal = Rs.'+Math.round(x.t)+'\n'});if(o.item&&!o.data)t+=o.item+'\n';t+='\n'});let a=document.createElement('a');a.href='data:text/plain;charset=utf-8,[STRIPPED]
+function login(){E('lmsg').innerText='Logging in...';firebase.auth().signInWithEmailAndPassword(E('lem').value,E('lpw').value).catch(function(e){E('lmsg').innerText='Wrong email or password'})}
+firebase.auth().onAuthStateChanged(function(u){E('loginBox').style.display=u?'none':'block';E('main').style.display=u?'block':'none';if(u&&!started){started=true;col.onSnapshot(function(s){O=[];s.forEach(function(d){var o=d.data();o._id=d.id;O.push(o)});O.sort(function(a,b){return (b.ts||0)-(a.ts||0)});render()},function(e){E('dash').innerText='Connection error: '+e.message})}});
+function upd(o){var x=JSON.parse(JSON.stringify(o));delete x._id;return col.doc(o._id).update(x)}
+function E(i){return document.getElementById(i)}function V(b,c){return +b.querySelector(c).value||0}
+function F(l,c,f){return '<div><label>'+l+'</label><input class="'+c+'" type="number" oninput="'+f+'(this)"></div>'}
+function lg(x){var b=x.closest('.ib');b.querySelector('.gm').value=x.value?(x.value/100*11.664).toFixed(3):'';if(b.querySelector('.jp').value)b.querySelector('.jl').value=(x.value*b.querySelector('.jp').value/100).toFixed(2);calc()}
+function gl(x){var b=x.closest('.ib');b.querySelector('.la').value=x.value?(x.value/11.664*100).toFixed(2):'';lg(b.querySelector('.la'))}
+function jpf(x){var b=x.closest('.ib');b.querySelector('.jl').value=x.value?(V(b,'.la')*x.value/100).toFixed(2):'';calc()}
+function jlf(x){var b=x.closest('.ib');b.querySelector('.jp').value=x.value&&V(b,'.la')?(x.value/V(b,'.la')*100).toFixed(2):'';calc()}
+function addItem(){var d=document.createElement('div');d.className='ib';d.innerHTML='<div class="r"><div><label>Item</label><select class="it"><option>Necklace</option><option>Chain</option><option>Churi</option><option>Ring</option><option>Earring</option><option>Bracelet</option><option>Other</option></select></div><div><label>Karat</label><select class="ka" onchange="calc()"><option>24</option><option>22</option><option>21</option><option>18</option></select></div></div><div class="r">'+F('Lal','la','lg')+F('Gram','gm','gl')+'</div><div class="r">'+F('Jharti %','jp','jpf')+F('Jharti Lal','jl','jlf')+'</div><div class="r">'+F('Jala','ja','calc')+F('Stone','st','calc')+'</div><button class="red" onclick="this.parentNode.remove();calc()">Remove This Item</button>';E('items').appendChild(d);calc()}
+function ic(b){var r=+E('rate').value||0,k=V(b,'.ka');var c={n:b.querySelector('.it').value,k:k,lal:V(b,'.la'),gm:V(b,'.gm'),jp:V(b,'.jp'),jl:V(b,'.jl'),ja:V(b,'.ja'),st:V(b,'.st')};c.t=r*c.lal/100*k/24+r*c.jl/100*k/24+c.ja+c.st;return c}
+function calc(){var t=0,s='',bs=document.querySelectorAll('.ib');for(var i=0;i<bs.length;i++){var c=ic(bs[i]);t+=c.t;s+=(i+1)+'. '+c.n+' '+c.lal+' Lal = Rs.'+Math.round(c.t)+'<br>'}var r=+E('rate').value||0,ag=+E('ag').value||0,agVal=r*ag/100;var a=(+E('ac').value||0)+(+E('aq').value||0)+agVal;E('box').innerHTML=s+(ag?'Advance Gold '+ag+' Lal (24K) = Rs.'+Math.round(agVal)+'<br>':'')+'<b>Total Rs.'+Math.round(t)+' Due Rs.'+Math.round(t-a)+'</b>';return t}
+function save(){if(!E('nm').value)return alert('Enter name');var t=calc(),x='',data=[],bs=document.querySelectorAll('.ib');for(var i=0;i<bs.length;i++){var c=ic(bs[i]);data.push(c);x+=c.n+' '+c.k+'K '+c.lal+' Lal Jharti '+c.jp+'% Rs.'+Math.round(c.t)+'; '}var o={};o.name=E('nm').value;o.phone=E('ph').value;o.address=E('ad').value;o.rate=E('rate').value;o.item=x;o.data=data;o.total=Math.round(t);o.advCash=+E('ac').value||0;o.advQR=+E('aq').value||0;o.advGold=+E('ag').value||0;o.advGoldVal=Math.round((+E('rate').value||0)*o.advGold/100);o.due=o.total-o.advCash-o.advQR-o.advGoldVal;o.ddate=E('dd').value;o.odate=new Date().toISOString().slice(0,10);o.ts=Date.now();col.add(o).then(function(){mode=2;alert('Saved! All mobiles will see it')}).catch(function(e){alert(e.message)})}
+function del(i){if(confirm('Delete?'))col.doc(O[i]._id).delete()}
+function edit(i){var o=O[i];if(o.data){var tot=0,x='';for(var j=0;j<o.data.length;j++){var d=o.data[j],nw=prompt((j+1)+'. '+d.n+' Order '+d.lal+' Lal Final Weight Lal',d.lal);if(nw===null)return;d.lal=+nw;d.gm=(d.lal/100*11.664).toFixed(3);d.jl=(d.lal*d.jp/100).toFixed(2);var r=+o.rate||0;d.t=r*d.lal/100*d.k/24+r*d.jl/100*d.k/24+d.ja+d.st;tot+=d.t;x+=d.n+' '+d.k+'K '+d.lal+' Lal Jharti '+d.jp+'% Rs.'+Math.round(d.t)+'; '}o.item=x;o.total=Math.round(tot)}else{var tt=prompt('Final Total Rs.',o.total);if(tt===null)return;o.total=+tt}o.due=o.total-(o.advCash||0)-(o.advQR||0)-agv(o)-(o.payCash||0)-(o.payQR||0);upd(o);alert('Total Rs.'+o.total+' Due Rs.'+o.due)}
+function pay(i){var o=O[i],c=prompt('Total Due Rs.'+o.due+' Cash Rs.',o.due);if(c===null)return;var q=prompt('QR Rs.',Math.max(o.due-c,0));if(q===null)return;o.payCash=(o.payCash||0)+ +c;o.payQR=(o.payQR||0)+ +q;o.payDate=new Date().toISOString().slice(0,10);o.due=o.total-(o.advCash||0)-(o.advQR||0)-agv(o)-o.payCash-o.payQR;upd(o);alert(o.due<=0?'Completed!':'Due Rs.'+o.due)}
+function pr(i,ty){var o=O[i],lg2='<div class="logo">MJ</div>';if(ty==2){var rows='',mt=0,jt=0,ja=0,st=0;if(o.data)for(var j=0;j<o.data.length;j++){var d=o.data[j],r=+o.rate||0;mt+=r*d.lal/100*d.k/24;jt+=r*d.jl/100*d.k/24;ja+=d.ja;st+=d.st;rows+='<tr><td>'+(j+1)+'</td><td>'+d.n+' '+d.k+'K</td><td>'+d.lal+' Lal '+d.gm+' Gram</td><td>'+r+'</td><td>'+Math.round(d.t)+'</td></tr>'}else rows='<tr><td>1</td><td>'+o.item+'</td><td></td><td>'+o.rate+'</td><td>'+o.total+'</td></tr>';E('pa').className='';E('pa').innerHTML=lg2+'<h2>MOHAN JEWELLERS</h2><center>Address:_____ Phone:_____ PAN:_____</center><h3>Final Bill</h3>Bill No:'+(O.length-i)+' Date:'+new Date().toISOString().slice(0,10)+'<br>Customer:'+o.name+' Phone:'+(o.phone||'')+' Address:'+(o.address||'')+'<table><tr><th>S.N.</th><th>Particulars</th><th>Weight</th><th>Rate</th><th>Amount</th></tr>'+rows+'</table><table><tr><td>Metal Value</td><td>'+Math.round(mt)+'</td></tr><tr><td>Jharti</td><td>'+Math.round(jt)+'</td></tr><tr><td>Jala</td><td>'+ja+'</td></tr><tr><td>Stone</td><td>'+st+'</td></tr><tr><td><b>Grand Total</b></td><td><b>'+o.total+'</b></td></tr><tr><td>Advance Cash/QR</td><td>'+(o.advCash||0)+'/'+(o.advQR||0)+'</td></tr><tr><td>Advance Gold</td><td>'+(o.advGold||0)+' Lal = Rs.'+Math.round(agv(o))+'</td></tr><tr><td>Final Cash/QR</td><td>'+(o.payCash||0)+'/'+(o.payQR||0)+'</td></tr><tr><td><b>Due</b></td><td><b>'+o.due+'</b></td></tr></table><br>Customer Sign_____ Seller Sign_____'}else{E('pa').className='slip';E('pa').innerHTML=lg2+'<h2>MOHAN JEWELLERS</h2><h3>Order Slip</h3>Name:'+o.name+'<br>Phone:'+(o.phone||'')+'<br>Rate:Rs.'+o.rate+'<hr>'+o.item.replace(/; /g,'<br>')+'<hr>Total:Rs.'+o.total+'<br>Advance Cash:Rs.'+(o.advCash||0)+' QR:Rs.'+(o.advQR||0)+'<br>Advance Gold:'+(o.advGold||0)+' Lal = Rs.'+Math.round(agv(o))+'<br><b>Due:Rs.'+o.due+'</b><br>Delivery:'+o.ddate}setTimeout(function(){print()},200)}
+function render(){var td=new Date().toISOString().slice(0,10),mo=td.slice(0,7),cu={},m=0,sales=0,cash=0,qr=0,due=0,dt=0,bk=0,i,o;for(i=0;i<O.length;i++){o=O[i];cu[(o.phone||o.name||'').toLowerCase()]=1;if(o.due>0){due+=o.due;bk++;if(o.ddate==td)dt++}if(o.odate&&o.odate.slice(0,7)==mo){m++;sales+=o.total||0;cash+=o.advCash||0;qr+=o.advQR||0}if(o.payDate&&o.payDate.slice(0,7)==mo){cash+=o.payCash||0;qr+=o.payQR||0}}E('dash').innerHTML='Total Customers: <b>'+Object.keys(cu).length+'</b> Total Orders: <b>'+O.length+'</b><br>This Month Orders: <b>'+m+'</b> Sales: <b>Rs.'+sales+'</b><br>Cash: <b>Rs.'+cash+'</b> QR: <b>Rs.'+qr+'</b> Total Due: <b>Rs.'+due+'</b>';E('b1').innerText="Today's Order ("+dt+")";E('b2').innerText='Pending Payment Order ('+bk+')';var q=E('q').value.toLowerCase(),h='',idx=[];for(i=0;i<O.length;i++)idx.push(i);idx.sort(function(a,b){return (O[b].ddate==td)-(O[a].ddate==td)});for(var z=0;z<idx.length;z++){i=idx[z];o=O[i];if(mode==1&&!(o.ddate==td&&o.due>0))continue;if(mode==2&&!(o.due>0))continue;if(q&&((o.name||'')+' '+(o.phone||'')).toLowerCase().indexOf(q)<0)continue;h+='<div class="c'+(o.ddate==td&&o.due>0?' today':'')+'">'+(o.due<=0?'<b style="color:#4caf50">Completed</b><br>':o.ddate==td?'<b style="color:#e53935">Delivery Today</b><br>':'')+'<b>'+o.name+'</b> '+(o.phone||'')+'<br>'+o.item+'<br>Advance Cash Rs.'+(o.advCash||0)+' QR Rs.'+(o.advQR||0)+' Gold '+(o.advGold||0)+' Lal<br>Total Rs.'+o.total+' <b>Due Rs.'+o.due+'</b> Delivery '+o.ddate+'<button class="grn" onclick="edit('+i+')">Edit Final Weight</button><button class="grn" onclick="pay('+i+')">Final Payment</button><button class="bl" onclick="pr('+i+',1)">Order Print</button><button class="g" onclick="pr('+i+',2)">Final Bill Print</button><button class="red" onclick="del('+i+')">Delete</button></div>'}E('list').innerHTML=h||'No order in this list'}
+addItem();render();
+fetch('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent('https://fenegosida.org/api/Dashboard/today')).then(function(r){return r.text()}).then(function(t){var mm=t.replace(/,/g,'').match(/[1-4][0-9]{5}/g),v=0;if(mm)for(var i=0;i<mm.length;i++)if(+mm[i]>1e5&&+mm[i]<45e4&&+mm[i]>v)v=+mm[i];if(v){E('rate').value=v;E('msg').innerText='Rate: FENEGOSIDA';calc()}else E('msg').innerText='Enter rate yourself'}).catch(function(){E('msg').innerText='Enter rate yourself'});
+setInterval(function(){document.querySelectorAll('button').forEach(function(b){if(b.innerText.indexOf('Order Print')<0||b.dataset.wa2)return;b.dataset.wa2=1;var c=b;while(c&&!(c.innerText&&c.innerText.indexOf('Total Rs.')>=0&&c.innerText.indexOf('Due Rs.')>=0))c=c.parentElement;if(!c)return;var t=c.innerText,ph=(t.match(/9\d{9}/)||[''])[0];function n(r){var m=t.match(r);return m?+m[1].replace(/,/g,''):0}var tot=n(/Total Rs\.([\d,]+)/),due=n(/Due Rs\.([\d,]+)/),del=(t.match(/Delivery\s+([\d-]+)/)||['',''])[1],h=0,s=ph+tot+del;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9000;var code=1000+h,d=document.createElement('div');d.innerText='🔐 Gopya Code: '+code;d.style.cssText='font-weight:bold;margin:6px 0';b.parentNode.insertBefore(d,b);b.style.width='49%';b.style.display='inline-block';var w=document.createElement('button');w.innerText='💬 WhatsApp';w.style.cssText='width:49%;margin-left:2%;display:inline-block;background:#25D366;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:bold';w.onclick=function(){var m='नमस्ते, मोहन ज्वेलर्सबाट।\nतपाईंको अर्डर कन्फर्म भयो।\nडेलिभरी मिति: '+del+'\nजम्मा: रु. '+tot+'\nअग्रिम: रु. '+(tot-due)+'\nबाँकी रकम: रु. '+due+'\nसामान लिन आउँदा यो गोप्य कोड देखाउनुहोला: '+code+'\nकोड बिना सामान दिइने छैन। धन्यवाद।';window.open('https://wa.me/977'+ph+'?text='+encodeURIComponent(m))};b.after(w)})},500);</script></body></html>
+<script>function autoRate(){fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://www.fenegosida.org/')).then(function(r){return r.text()}).then(function(t){var m=t.replace(/,/g,'').match(/\b2\d{5}\b/g);if(!m)return;var v=Math.max.apply(null,m.map(Number));var i=document.getElementById('rate')||document.querySelector('input');if(i&&v>200000&&v<350000){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}}).catch(function(){})}autoRate();setInterval(function(){var d=new Date();if(d.getHours()==11&&d.getMinutes()<5&&localStorage.rateDay!=d.toDateString()){localStorage.rateDay=d.toDateString();autoRate()}},60000);</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.innerText.indexOf('Final Bill')<0)return;e.preventDefault();e.stopPropagation();var c=b;while(c&&!(c.innerText&&c.innerText.indexOf('Total Rs.')>=0))c=c.parentElement;var t=c.innerText,L=t.split('\n'),ph=(t.match(/9\d{9}/)||[''])[0],nl=L.filter(function(x){return x.indexOf(ph)>=0})[0]||'',name=nl.replace(ph,'').trim();function n(r){var m=t.match(r);return m?+m[1].replace(/,/g,''):0}var tot=n(/Total Rs\.([\d,]+)/),due=n(/Due Rs\.([\d,]+)/);if(due>0){alert('Age final weight edit ar final payment koro. Due baki Rs.'+due);return}var rate=0;document.querySelectorAll('input').forEach(function(i){var v=+i.value;if(v>10000)rate=v});var items=t.split(';').map(function(x){return x.trim()}).filter(function(x){return x.indexOf('Lal')>=0});var rows=items.map(function(x,i){var m=x.match(/([A-Za-z ]+\d+K)\s+([\d.]+)\s+Lal\s+Jharti\s+([\d.]+)%/),a=x.match(/Rs\.([\d,]+)/);return '<tr><td>'+(i+1)+'</td><td>'+(m?m[1]:x)+'</td><td>'+(m?m[2]+' Lal':'')+'</td><td>'+rate+'</td><td>'+(m?m[3]+'%':'')+'</td><td>'+(a?a[1]:'')+'</td></tr>'}).join('');var w=window.open('');w.document.write('<html><head><title>Final Bill</title><style>@page{size:148mm 210mm;margin:0}body{margin:0;font-family:sans-serif}.bill{width:148mm;height:210mm;padding:8mm;box-sizing:border-box;font-size:15px}h1{text-align:center;margin:0;font-size:30px}.c{text-align:center}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #000;padding:7px}.r{text-align:right}</style></head><body><div class=bill><div class=c>श्री</div><h1>मोहन ज्वेलर्स</h1><div class=c>बौद्धबजार, काठमाडौं<br>फोन नं: ०१-४५८६०२०</div><div>पान नं: 302203055 <span style="float:right">मिति: '+new Date().toLocaleDateString()+'</span></div><h3 class=c>कर विजक</h3><div>क्रेताको नाम: '+name+' &nbsp; फोन: '+ph+'<br>ठेगाना: ........................ पान नं: ........................</div><table><tr><th>क्र.सं.</th><th>विवरण / Item</th><th>परिमाण / Weight</th><th>दर / Rate</th><th>झर्ती</th><th>रकम / Amount</th></tr>'+rows+'<tr><td colspan=5 class=r><b>Total / जम्मा</b></td><td><b>'+tot+'</b></td></tr><tr><td colspan=5 class=r>Payment / अग्रिम</td><td>'+(tot-due)+'</td></tr><tr><td colspan=5 class=r>बाँकी / Due</td><td>'+due+'</td></tr></table><br><br><div>बुझाउनेको सही: ................ <span style="float:right">बुझिलिनेको सही: ................</span></div></div><script>window.print()<\/script></body></html>');w.document.close()},true);</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.innerText.trim()!='Order Print')return;e.preventDefault();e.stopPropagation();var c=b;while(c&&!(c.innerText&&c.innerText.indexOf('Total Rs.')>=0))c=c.parentElement;var t=c.innerText,L=t.split('\n'),ph=(t.match(/9\d{9}/)||[''])[0],nl=L.filter(function(x){return x.indexOf(ph)>=0})[0]||'',name=nl.replace(ph,'').trim();function n(r){var m=t.match(r);return m?+m[1].replace(/,/g,''):0}var tot=n(/Total Rs\.([\d,]+)/),due=n(/Due Rs\.([\d,]+)/),del=(t.match(/Delivery ([^\n]+)/)||['',''])[1],rate=0;document.querySelectorAll('input').forEach(function(i){var v=+i.value;if(v>10000)rate=v});var items=t.split(';').map(function(x){return x.trim()}).filter(function(x){return x.indexOf('Lal')>=0});var rows=items.map(function(x,i){var m=x.match(/([A-Za-z ]+\d+K)\s+([\d.]+)\s+Lal\s+Jharti\s+([\d.]+)%/),a=x.match(/Rs\.([\d,]+)/);return '<div>'+(i+1)+'. '+(m?m[1]+' - '+m[2]+' Lal, Jharti '+m[3]+'%':x)+' - Rs.'+(a?a[1]:'')+'</div>'}).join('');var w=window.open('');w.document.write('<html><head><title>Order Print</title><style>@page{size:102mm 140mm;margin:0}body{margin:0;font-family:sans-serif}.bill{width:102mm;height:140mm;padding:6mm;box-sizing:border-box;font-size:15px;line-height:1.9}h1{text-align:center;margin:0;font-size:24px}.c{text-align:center}</style></head><body><div class=bill><h1>बौद्ध मोहन ज्वेलर्स</h1><div class=c>बौद्धबजार, काठमाडौं, 01-4586020</div><div>सुनको रु. दर: <b>'+rate+'</b></div><div>मिति: '+new Date().toLocaleDateString()+'</div><div>नाम: <b>'+name+'</b> '+ph+'</div><div>ठेगाना: ........................</div><div>बनाउने: '+del+'</div><div>बैना: <b>Rs.'+(tot-due)+'</b></div><div>सामान:</div>'+rows+'<div>Total: <b>Rs.'+tot+'</b></div><div>बाँकी: <b>Rs.'+due+'</b></div></div><script>window.print()<\/script></body></html>');w.document.close()},true);</script>
+<script>setInterval(function(){var i=document.getElementById('rate');if(!i)return;if(!i.dataset.sv){i.dataset.sv=1;i.addEventListener('input',function(){localStorage.setItem('rate',i.value)});var r=localStorage.getItem('rate');if(r)i.value=r}var r=localStorage.getItem('rate');if(r&&document.activeElement!=i&&i.value!=r){i.value=r;if(window.calc)calc()}},1000);</script>
