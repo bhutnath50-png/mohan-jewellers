@@ -52,3 +52,20 @@ addItem=function(){oldAdd();var bs=document.querySelectorAll('.ib');var b=bs[bs.
 function words(n){n=Math.floor(+n||0);if(!n)return '';var a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];function two(x){return x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'')}function three(x){return (Math.floor(x/100)?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'')}var s='';if(n>=10000000){s+=two(Math.floor(n/10000000))+' Crore ';n%=10000000}if(n>=100000){s+=two(Math.floor(n/100000))+' Lakh ';n%=100000}if(n>=1000){s+=two(Math.floor(n/1000))+' Thousand ';n%=1000}if(n)s+=three(n);return s.trim()}
 ['ac','aq'].forEach(function(id){var i=document.getElementById(id);if(!i)return;var d=document.createElement('div');d.style.cssText='font-size:12px;color:#d4af37;margin-top:2px';i.parentNode.appendChild(d);i.addEventListener('input',function(){d.innerText=words(i.value)})});
 </script>
+<script>
+var BS={2080:[31,32,31,32,31,30,30,30,29,30,29,30],2081:[31,31,32,32,31,30,30,30,29,30,29,31],2082:[31,31,32,32,31,30,30,30,29,30,30,30],2083:[31,32,31,32,31,30,30,30,29,30,29,30],2084:[31,31,32,32,31,30,30,30,29,30,30,30],2085:[31,32,31,32,31,30,30,30,29,30,29,30],2086:[31,31,32,32,31,30,30,30,29,30,29,31],2087:[31,31,32,32,31,30,30,30,29,30,30,30],2088:[31,32,31,32,31,30,30,30,29,30,29,30],2089:[31,31,32,32,31,30,30,30,29,30,30,30],2090:[31,32,31,32,31,30,30,30,29,30,29,30]};
+var BM=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+function ad2bs(iso){var d=new Date(iso+'T00:00:00'),base=new Date('2023-04-14T00:00:00');var diff=Math.round((d-base)/86400000);var y=2080;while(diff>=BS[y].reduce(function(a,b){return a+b},0)){diff-=BS[y].reduce(function(a,b){return a+b},0);y++}var m=0;while(diff>=BS[y][m]){diff-=BS[y][m];m++}return{y:y,m:m,d:diff+1}}
+function bs2ad(y,m,d){var days=0;for(var yy=2080;yy<y;yy++)days+=BS[yy].reduce(function(a,b){return a+b},0);for(var mm=0;mm<m;mm++)days+=BS[y][mm];days+=d-1;var dt=new Date('2023-04-14T00:00:00');dt.setDate(dt.getDate()+days);return dt.toISOString().slice(0,10)}
+(function(){var dd=document.getElementById('dd');if(!dd)return;var box=document.createElement('div');box.innerHTML='<label>Nepali Delivery Date</label><div class="r"><div><select id="bsy"></select></div><div><select id="bsm"></select></div><div><select id="bsd"></select></div></div><div id="bsShow" style="font-size:13px;color:#d4af37;margin-top:4px"></div>';dd.parentNode.insertBefore(box,dd.nextSibling);
+var sy=document.getElementById('bsy'),sm=document.getElementById('bsm'),sd=document.getElementById('bsd');
+for(var y=2080;y<=2090;y++)sy.innerHTML+='<option>'+y+'</option>';
+BM.forEach(function(n,i){sm.innerHTML+='<option value="'+i+'">'+n+'</option>'});
+function fillDays(){var max=BS[sy.value][sm.value],cur=sd.value||1;sd.innerHTML='';for(var d=1;d<=max;d++)sd.innerHTML+='<option>'+d+'</option>';sd.value=Math.min(cur,max)}
+function fromBS(){fillDays();dd.value=bs2ad(+sy.value,+sm.value,+sd.value);show()}
+function show(){if(!dd.value)return;var b=ad2bs(dd.value);document.getElementById('bsShow').innerText='Nepali: '+b.y+' '+BM[b.m]+' '+b.d}
+function fromAD(){if(!dd.value)return;var b=ad2bs(dd.value);sy.value=b.y;sm.value=b.m;fillDays();sd.value=b.d;show()}
+sy.onchange=fromBS;sm.onchange=fromBS;sd.onchange=fromBS;dd.addEventListener('change',fromAD);
+dd.value=new Date().toISOString().slice(0,10);fromAD();
+})();
+</script>
