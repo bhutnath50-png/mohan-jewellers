@@ -128,3 +128,36 @@ document.getElementById('bsClose2').onclick=function(){ov.style.display='none'};
 showBtn();
 })();
 </script>
+<script>
+(function(){
+var old=null;
+document.querySelectorAll('button').forEach(function(b){if(b.innerText.indexOf('Final Bill')>=0)old=b});
+if(!old)return;
+var btn=old.cloneNode(true);
+old.parentNode.replaceChild(btn,old);
+btn.onclick=function(){
+ var card=btn.closest('.c');if(!card)return;
+ var t=card.innerText;
+ function get(re){var m=t.match(re);return m?m[1].trim():''}
+ var name=get(/^([^\n]+)/),phone=get(/Phone:\s*([^\n]+)/),del=get(/Delivery:\s*([^\n]+)/);
+ var adv=get(/Advance:\s*Rs\.([\d,]+)/)||'0',tot=get(/Total:\s*Rs\.([\d,]+)/)||'0',due=get(/Due:\s*Rs\.([\d,]+)/)||'0';
+ var itemPart=t.split('Advance:')[0];
+ var items=[],m,re=/([A-Za-z][^;\n]*?)\s*-\s*Rs\.([\d,]+)/g;
+ while((m=re.exec(itemPart))!==null){
+   var nm=m[1].replace(/^.*Delivery:[^\n]*\n?/,'').trim();
+   if(nm)items.push([nm,m[2]]);
+ }
+ var rows=items.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td style="text-align:right">Rs.'+x[1]+'</td></tr>'}).join('');
+ var w=window.open('','_blank');
+ w.document.write('<html><head><title>Final Bill</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px}.r{text-align:right}</style></head><body>'
+ +'<h2 style="text-align:center">FINAL BILL</h2>'
+ +'<p><b>Customer:</b> '+name+'<br><b>Phone:</b> '+phone+'<br><b>Delivery:</b> '+del+'</p>'
+ +'<table><tr><th>#</th><th>Item</th><th>Amount</th></tr>'+rows
+ +'<tr><td colspan="2" class="r"><b>Total</b></td><td class="r"><b>Rs.'+tot+'</b></td></tr>'
+ +'<tr><td colspan="2" class="r">Advance</td><td class="r">Rs.'+adv+'</td></tr>'
+ +'<tr><td colspan="2" class="r"><b>Due</b></td><td class="r"><b>Rs.'+due+'</b></td></tr>'
+ +'</table><script>window.print()<\/script></body></html>');
+ w.document.close();
+};
+})();
+</script>
