@@ -86,3 +86,45 @@ dd.addEventListener('change',showBtn);
 setInterval(showBtn,1000);showBtn();
 })();
 </script>
+<script>
+(function(){
+var dd=document.getElementById('dd');if(!dd)return;
+dd.style.display='none';
+var sy=document.getElementById('bsy');
+if(sy)sy.closest('.r').parentNode.style.display='none';
+document.querySelectorAll('button').forEach(function(b){
+ if(b.innerText.indexOf('Nepali Calendar')>=0||b.innerText.indexOf('📅')>=0)b.style.display='none';
+});
+var btn=document.createElement('button');
+btn.type='button';btn.className='g';
+dd.parentNode.insertBefore(btn,dd.nextSibling);
+function showBtn(){
+ var b=ad2bs(dd.value||new Date().toISOString().slice(0,10));
+ btn.innerText='📅 '+b.y+' '+BM[b.m]+' '+b.d;
+}
+var cur=ad2bs(dd.value||new Date().toISOString().slice(0,10));
+var vy=cur.y,vm=cur.m;
+var ov=document.createElement('div');
+ov.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;padding:20px';
+ov.innerHTML='<div style="background:#1e1e1e;border:1px solid #d4af37;border-radius:12px;padding:14px;max-width:380px;margin:40px auto;color:#fff"><div style="display:flex;justify-content:space-between;align-items:center"><button id="bsPrev2" style="width:50px">◀</button><b id="bsTitle2"></b><button id="bsNext2" style="width:50px">▶</button></div><div id="bsGrid2" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center"></div><button id="bsClose2" class="red">Close</button></div>';
+document.body.appendChild(ov);
+function draw(){
+ document.getElementById('bsTitle2').innerText=BM[vm]+' '+vy;
+ var first=bs2ad(vy,vm,1),start=new Date(first+'T00:00:00').getDay();
+ var h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function(x){return '<div style="color:#d4af37;font-size:12px">'+x+'</div>'}).join('');
+ for(var i=0;i<start;i++)h+='<div></div>';
+ for(var d=1;d<=BS[vy][vm];d++)h+='<button class="bsDay2" data-d="'+d+'" style="margin:0;padding:10px 0;background:#2a2a2a;color:#fff">'+d+'</button>';
+ document.getElementById('bsGrid2').innerHTML=h;
+ document.querySelectorAll('.bsDay2').forEach(function(b){b.onclick=function(){
+   dd.value=bs2ad(vy,vm,+b.dataset.d);
+   dd.dispatchEvent(new Event('change'));
+   showBtn();ov.style.display='none';
+ }});
+}
+btn.onclick=function(){var b=ad2bs(dd.value||new Date().toISOString().slice(0,10));vy=b.y;vm=b.m;draw();ov.style.display='block'};
+document.getElementById('bsPrev2').onclick=function(){vm--;if(vm<0){vm=11;vy--}draw()};
+document.getElementById('bsNext2').onclick=function(){vm++;if(vm>11){vm=0;vy++}draw()};
+document.getElementById('bsClose2').onclick=function(){ov.style.display='none'};
+showBtn();
+})();
+</script>
