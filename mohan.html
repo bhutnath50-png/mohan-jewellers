@@ -69,3 +69,20 @@ sy.onchange=fromBS;sm.onchange=fromBS;sd.onchange=fromBS;dd.addEventListener('ch
 dd.value=new Date().toISOString().slice(0,10);fromAD();
 })();
 </script>
+<script>
+(function(){
+var dd=document.getElementById('dd');if(!dd)return;
+dd.style.display='none';
+var sy=document.getElementById('bsy');
+if(sy)sy.closest('.r').parentNode.style.display='none';
+var btn=null;
+document.querySelectorAll('button').forEach(function(b){if(b.innerText.indexOf('Nepali Calendar')>=0)btn=b});
+function showBtn(){
+ if(!btn||!dd.value)return;
+ var b=ad2bs(dd.value);
+ btn.innerText='📅 '+b.y+' '+BM[b.m]+' '+b.d;
+}
+dd.addEventListener('change',showBtn);
+setInterval(showBtn,1000);showBtn();
+})();
+</script>
