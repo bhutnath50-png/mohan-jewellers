@@ -40,3 +40,11 @@ setInterval(function(){document.querySelectorAll('button').forEach(function(b){i
 <script>
 function gl(x){var b=x.closest('.ib');var la=b.querySelector('.la');la.value=x.value?(x.value/11.664*100).toFixed(2):'';if(b.querySelector('.jp').value)b.querySelector('.jl').value=(la.value*b.querySelector('.jp').value/100).toFixed(2);calc()}
 </script>
+<script>
+document.querySelectorAll('.ib').forEach(function(b){
+  var jp=b.querySelector('.jp'),jl=b.querySelector('.jl');
+  if(jp&&jl){var row=jp.closest('.r');row.appendChild(jp.parentNode)}
+});
+var oldAdd=addItem;
+addItem=function(){oldAdd();var bs=document.querySelectorAll('.ib');var b=bs[bs.length-1];var jp=b.querySelector('.jp');if(jp)jp.closest('.r').appendChild(jp.parentNode)};
+</script>
