@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mohan Jewellers - Purchase</title>
+<title>Purchase Book</title>
 <style>
 body{font-family:sans-serif;background:#111;color:#fff;margin:0;padding:15px}
 h2{color:gold;text-align:center}
@@ -15,20 +15,20 @@ button{background:gold;color:#000;font-weight:bold;border:none}
 </style>
 </head>
 <body>
-<h2>🛒 Purchase - Purono Sona Kena</h2>
+<h2>🥇 Purchase Book</h2>
 
-<input id="name" placeholder="Customer er nam">
-<input id="phone" placeholder="Phone number" type="tel">
-<input id="item" placeholder="Ki jinish (chain, bangle, ring)">
-<input id="weight" placeholder="Ojon (gram)" type="number" step="0.001" oninput="calc()">
+<input id="name" placeholder="Customer Name">
+<input id="phone" placeholder="Phone Number" type="tel">
+<input id="item" placeholder="Item (Chain, Bangle, Ring)">
+<input id="weight" placeholder="Weight (gram)" type="number" step="0.001" oninput="calc()">
 <select id="carat">
 <option>24K</option><option selected>22K</option><option>18K</option><option>Silver</option>
 </select>
 <input id="rate" placeholder="Rate (per tola)" type="number" oninput="calc()">
-<input id="amount" placeholder="Mot koto taka dile" type="number">
+<input id="amount" placeholder="Total Amount Paid" type="number">
 <button onclick="save()">💾 Save Purchase</button>
 
-<input id="search" placeholder="🔍 Nam / phone diye khujo" oninput="show()">
+<input id="search" placeholder="🔍 Search by Name / Phone" oninput="show()">
 <div id="list"></div>
 
 <script>
@@ -38,7 +38,7 @@ function calc(){
   if(w && r) amount.value = Math.round(w/11.664*r);
 }
 function save(){
-  if(!name.value || !amount.value){alert('Nam ar taka dao');return;}
+  if(!name.value || !amount.value){alert('Enter Name and Amount');return;}
   data.unshift({id:Date.now(),date:new Date().toLocaleDateString(),
     name:name.value,phone:phone.value,item:item.value,
     weight:weight.value,carat:carat.value,rate:rate.value,amount:amount.value});
@@ -47,7 +47,7 @@ function save(){
   show();
 }
 function del(id){
-  if(!confirm('Delete korbe?'))return;
+  if(!confirm('Delete this?'))return;
   data=data.filter(x=>x.id!=id);
   localStorage.setItem('purchase',JSON.stringify(data));show();
 }
