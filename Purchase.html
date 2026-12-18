@@ -22,7 +22,18 @@ label{color:#ccc;font-size:14px}
 
 <input id="name" placeholder="Customer Name">
 <input id="phone" placeholder="Phone Number" type="tel">
-<input id="item" placeholder="Item (Chain, Bangle, Ring)">
+<select id="item">
+<option>Chain</option>
+<option>Bangle</option>
+<option>Necklace</option>
+<option>Ring</option>
+<option>Earring</option>
+<option>Bracelet</option>
+<option>Pendant</option>
+<option>Raw Gold</option>
+<option>Silver Item</option>
+<option>Other</option>
+</select>
 <div class="row">
 <input id="gram" placeholder="Weight (Gram)" type="number" step="0.001" oninput="fromGram()">
 <input id="laal" placeholder="Weight (Laal)" type="number" step="0.01" oninput="fromLaal()">
@@ -67,8 +78,8 @@ function add(photoData){
     gram:gram.value,laal:laal.value,carat:carat.value,
     rate:rate.value,amount:amount.value,photo:photoData});
   try{ localStorage.setItem('purchase',JSON.stringify(data)); }
-  catch(e){ alert('Photo boro, save holo na'); return; }
-  name.value=phone.value=item.value=gram.value=laal.value=rate.value=amount.value=photo.value='';
+  catch(e){ alert('Photo too big, not saved'); return; }
+  name.value=phone.value=gram.value=laal.value=rate.value=amount.value=photo.value='';
   show();
 }
 function del(id){
@@ -80,7 +91,7 @@ function show(){
   let q=search.value.toLowerCase();
   list.innerHTML=data.filter(x=>(x.name+x.phone).toLowerCase().includes(q))
   .map(x=>`<div class="card"><b>${x.name}</b> - ${x.phone}<br>
-  ${x.item} | ${x.gram||x.weight||''}g | ${x.laal||''} Laal | ${x.carat}<br>
+  ${x.item} | ${x.gram||''}g | ${x.laal||''} Laal | ${x.carat}<br>
   Rate: ${x.rate} | <span class="total">Rs. ${x.amount}</span><br>
   ${x.date} <button class="del" onclick="del(${x.id})">Delete</button>
   ${x.photo?`<br><img src="${x.photo}" onclick="window.open(this.src)">`:''}
