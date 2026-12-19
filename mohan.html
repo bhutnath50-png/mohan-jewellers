@@ -473,3 +473,49 @@ setInterval(function(){
 },500);
 })();
 </script>
+<script>
+(function(){
+function setup(){
+  var orig=document.querySelector('input[type="file"]');
+  if(!orig || document.getElementById('camBtn')) return;
+
+  orig.style.display='none';
+
+  var cam=document.createElement('input');
+  cam.type='file'; cam.accept='image/*'; cam.setAttribute('capture','environment');
+  cam.style.display='none';
+
+  var gal=document.createElement('input');
+  gal.type='file'; gal.accept='image/*';
+  gal.style.display='none';
+
+  function pass(fileInput){
+    if(!fileInput.files.length) return;
+    var dt=new DataTransfer();
+    dt.items.add(fileInput.files[0]);
+    orig.files=dt.files;
+    orig.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  cam.onchange=function(){ pass(cam); };
+  gal.onchange=function(){ pass(gal); };
+
+  var camBtn=document.createElement('button');
+  camBtn.id='camBtn'; camBtn.type='button';
+  camBtn.textContent='📷 Camera';
+  camBtn.style.cssText='padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:15px';
+  camBtn.onclick=function(){ cam.click(); };
+
+  var galBtn=document.createElement('button');
+  galBtn.id='galBtn'; galBtn.type='button';
+  galBtn.textContent='🖼️ Gallery';
+  galBtn.style.cssText='padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:15px';
+  galBtn.onclick=function(){ gal.click(); };
+
+  orig.parentNode.insertBefore(cam,orig.nextSibling);
+  orig.parentNode.insertBefore(gal,orig.nextSibling);
+  orig.parentNode.insertBefore(camBtn,orig.nextSibling);
+  orig.parentNode.insertBefore(galBtn,orig.nextSibling);
+}
+setInterval(setup,500);
+})();
+</script>
