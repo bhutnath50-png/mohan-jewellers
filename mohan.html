@@ -425,3 +425,51 @@ if(dash){
 }
 })();
 </script>
+<script>
+(function(){
+var sel=document.createElement('select');
+sel.id='dateTypeSel';
+sel.style.cssText='margin:6px 0;padding:8px;border-radius:8px;width:100%';
+sel.innerHTML='<option value="BS">🇳🇵 Nepali Date (BS)</option><option value="AD">🇬🇧 English Date (AD)</option>';
+sel.value=localStorage.getItem('dateType')||'BS';
+
+var info=document.createElement('div');
+info.id='dateTypeInfo';
+info.style.cssText='font-size:13px;color:#666;margin-bottom:6px';
+
+function place(){
+  var d=document.querySelector('input[type="date"]');
+  if(!d) return;
+  if(!document.getElementById('dateTypeSel')){
+    d.parentNode.insertBefore(sel,d.nextSibling);
+    d.parentNode.insertBefore(info,sel.nextSibling);
+  }
+  var v=d.value;
+  if(v && sel.value==='BS'){
+    var b=ad2bs(v);
+    info.textContent='Nepali Date: '+b.y+' '+BM[b.m]+' '+b.d;
+  }else if(v){
+    info.textContent='English Date: '+v;
+  }else{
+    info.textContent='';
+  }
+}
+sel.onchange=function(){
+  localStorage.setItem('dateType',sel.value);
+  place();
+};
+function convertEl(el){
+  var t=localStorage.getItem('dateType')||'BS';
+  el.innerHTML=el.innerHTML.replace(/Delivery Date:\s*(\d{4}-\d{2}-\d{2})\s*\(([^)]+)\)/g,function(all,ad,bs){
+    return 'Delivery Date: '+(t==='BS'?bs:ad);
+  });
+  el.innerHTML=el.innerHTML.replace(/Delivery:\s*(\d{4}-\d{2}-\d{2})\s*\(([^)]+)\)/g,function(all,ad,bs){
+    return 'Delivery Date: '+(t==='BS'?bs:ad);
+  });
+}
+setInterval(function(){
+  place();
+  document.querySelectorAll('#list .c, #bill, #receipt, .bill, .receipt, [id*="bill"], [id*="receipt"]').forEach(convertEl);
+},500);
+})();
+</script>
