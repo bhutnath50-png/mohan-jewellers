@@ -318,3 +318,68 @@ if(addBtn)addBtn.parentNode.insertBefore(btn,addBtn.nextSibling);
 })();
 </script>
 var silverItems=['Silver Gyanjen','Silver Payel','Silver Chain','Silver Kali','Silver Thala'];
+<script>
+(function(){
+function bothDates(){
+ document.querySelectorAll('#list .c').forEach(function(c){
+   c.innerHTML=c.innerHTML.replace(/Delivery\s+(\d{4}-\d{2}-\d{2})(?!\s*\()/g,function(all,ad){
+     var b=ad2bs(ad);
+     return 'Delivery: '+ad+' ('+b.y+' '+BM[b.m]+' '+b.d+')';
+   });
+ });
+ var dd=document.getElementById('dd');
+ var show=document.getElementById('ddBoth');
+ if(dd&&dd.value){
+   if(!show){show=document.createElement('div');show.id='ddBoth';show.style.cssText='font-size:13px;color:#d4af37;margin-top:4px';dd.parentNode.insertBefore(show,dd.nextSibling)}
+   var b=ad2bs(dd.value);
+   show.innerText='English: '+dd.value+' | Nepali: '+b.y+' '+BM[b.m]+' '+b.d;
+ }
+}
+setInterval(bothDates,500);
+
+function addPhotoInput(b){
+ if(!b||b.querySelector('.iphoto'))return;
+ var d=document.createElement('div');
+ d.innerHTML='<label>Item Photo</label><input class="iphoto" type="file" accept="image/*"><img class="iprev" style="width:70px;height:70px;object-fit:cover;border-radius:8px;display:none;margin-top:6px">';
+ b.appendChild(d);
+ var inp=d.querySelector('.iphoto'),prev=d.querySelector('.iprev');
+ inp.onchange=function(){
+   var f=inp.files[0];if(!f)return;
+   var rd=new FileReader();
+   rd.onload=function(){
+     var img=new Image();
+     img.onload=function(){
+       var cv=document.createElement('canvas'),sc=Math.min(1,400/img.width);
+       cv.width=img.width*sc;cv.height=img.height*sc;
+       cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+       inp.dataset.photo=cv.toDataURL('image/jpeg',0.7);
+       prev.src=inp.dataset.photo;prev.style.display='block';
+     };
+     img.src=rd.result;
+   };
+   rd.readAsDataURL(f);
+ };
+}
+document.querySelectorAll('.ib').forEach(addPhotoInput);
+var oldAdd=addItem;
+addItem=function(){oldAdd();var bs=document.querySelectorAll('.ib');addPhotoInput(bs[bs.length-1])};
+
+save=function(){
+ if(!E('nm').value)return alert('Enter name');
+ var t=calc(),x='',data=[],bs=document.querySelectorAll('.ib');
+ for(var i=0;i<bs.length;i++){
+   var c=ic(bs[i]);data.push(c);
+   var ph=bs[i].querySelector('.iphoto');
+   if(ph&&ph.dataset.photo){c.photo=ph.dataset.photo}
+   x+=c.n+' '+c.k+'K '+c.lal+' Lal Jharti '+c.jp+'% Rs.'+Math.round(c.t)+'; ';
+   if(c.photo)x+='<br><img src="'+c.photo+'" style="width:90px;height:90px;object-fit:cover;border-radius:8px">';
+ }
+ var o={};
+ o.name=E('nm').value;o.phone=E('ph').value;o.address=E('ad').value;o.rate=E('rate').value;o.item=x;o.data=data;o.total=Math.round(t);
+ o.advCash=+E('ac').value||0;o.advQR=+E('aq').value||0;o.advGold=+E('ag').value||0;
+ o.advGoldVal=Math.round((+E('rate').value||0)*o.advGold/100);
+ o.due=o.total-o.advCash-o.advQR-o.advGoldVal;o.ddate=E('dd').value;o.odate=new Date().toISOString().slice(0,10);o.ts=Date.now();
+ col.add(o).then(function(){mode=2;alert('Saved! All mobiles will see it')}).catch(function(e){alert(e.message)});
+};
+})();
+</script>
