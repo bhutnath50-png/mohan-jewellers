@@ -558,3 +558,55 @@ setInterval(function(){
   };
 },500);
 </script>
+<script>
+(function(){
+function addKarBijak(){
+  document.querySelectorAll('#list .c').forEach(function(card){
+    if(card.querySelector('.karBijakBtn')) return;
+    var oldBtn=null, idx=-1;
+    card.querySelectorAll('button').forEach(function(b){
+      if(b.innerText.indexOf('Final Bill')>=0) oldBtn=b;
+      var oc=b.getAttribute('onclick')||'';
+      var m=oc.match(/edit\((\d+)\)/);
+      if(m) idx=+m[1];
+    });
+    if(!oldBtn || idx<0 || !window.O) return;
+    var btn=document.createElement('button');
+    btn.className='karBijakBtn g';
+    btn.type='button';
+    btn.innerText='🧾 Kar Bijak';
+    btn.onclick=function(e){
+      e.preventDefault(); e.stopPropagation();
+      var o=O[idx];
+      if(!o) return;
+      var rate=+o.rate||0;
+      var perGram=rate?(rate/11.664).toFixed(2):'';
+      var rows='';
+      (o.data||[]).forEach(function(d){
+        var desc=d.n;
+        if(d.ja) desc+=' (Jala: '+d.ja+')';
+        if(d.st) desc+=' (Stone: '+d.st+')';
+        rows+='<tr><td>'+desc+'</td><td>'+d.k+'K</td><td>'+(+d.gm||0).toFixed(3)+'</td><td>'+(+d.jl||0).toFixed(2)+'</td><td>'+(+d.lal||0).toFixed(2)+'</td><td>'+perGram+'</td><td style="text-align:right">'+Math.round(d.t).toLocaleString('en-IN')+'</td></tr>';
+      });
+      if(!rows){
+        rows='<tr><td>'+(o.item||'')+'</td><td></td><td></td><td></td><td></td><td>'+perGram+'</td><td style="text-align:right">'+(+o.total||0).toLocaleString('en-IN')+'</td></tr>';
+      }
+      var tot=+o.total||0;
+      var disc=+o.discount||0;
+      var karYogya=tot-disc;
+      var seep=Math.round(karYogya*0.005);
+      var grand=karYogya+seep;
+      var advCash=+o.advCash||0, advQR=+o.advQR||0;
+      var advGold=+o.advGold||0, advGoldVal=Math.round((rate*advGold)/100);
+      var payC=+o.payCash||0, payQ=+o.payQR||0;
+      var baina=advCash+advQR+advGoldVal+payC+payQ;
+      var due=grand-baina;
+      var today=new Date();
+      var bsToday=ad2bs(today.toISOString().slice(0,10));
+      var miti=bsToday.y+' '+BM[bsToday.m]+' '+bsToday.d;
+      var orderMiti='';
+      if(o.odate){var ob=ad2bs(o.odate);orderMiti=ob.y+' '+BM[ob.m]+' '+ob.d;}
+      var w=window.open('','_blank');
+      w.document.write('<html><head><title>Kar Bijak</title><style>@page{size:A5;margin:0}body{margin:0;font-family:sans-serif}.bill{width:148mm;min-height:210mm;padding:6mm;box-sizing:border-box;font-size:13px}.top{display:flex;justify-content:space-between}.top h1{margin:0;font-size:26px}.box{border:1px solid #000}.box td{border:1px solid #000;padding:4px 6px}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{border:1px solid #000;padding:5px}.r{text-align:right}.c{text-align:center}.sign{display:flex;justify-content:space-between;margin-top:28px}</style></head><body><div class=bill>'
+      +'<div class=top><div><div class=c>कर विजक</div><h1>मोहन ज्वेलर्स</h1><div class=c>बौद्धबजार, काठमाडौं</div></div>'
+      +'<table class=box style="width:58%"><tr><td>फोन नं. ०१-४५८६०२०</td><td>बिल नं. '+(O.length-
