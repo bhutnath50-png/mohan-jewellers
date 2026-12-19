@@ -214,3 +214,25 @@ document.addEventListener('click',function(e){
  w.document.close();
 },true);
 </script>
+<script>
+(function(){
+var rt=document.getElementById('rate');if(!rt||document.getElementById('rateGram'))return;
+var wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:8px';
+var g1=document.createElement('div');g1.style.flex='1';
+var g2=document.createElement('div');g2.style.flex='1';
+rt.parentNode.insertBefore(wrap,rt);
+g1.appendChild(document.createTextNode(''));
+var l1=document.createElement('label');l1.innerText='Rate Per Tola';
+var l2=document.createElement('label');l2.innerText='Rate Per Gram';
+var rg=document.createElement('input');rg.id='rateGram';rg.type='number';rg.placeholder='Per Gram';
+g1.appendChild(l1);g1.appendChild(rt);g2.appendChild(l2);g2.appendChild(rg);
+wrap.appendChild(g1);wrap.appendChild(g2);
+var busy=false;
+function toGram(){if(busy)return;busy=true;var v=+rt.value||0;rg.value=v?(v/11.664).toFixed(2):'';busy=false;if(window.calc)calc()}
+function toTola(){if(busy)return;busy=true;var v=+rg.value||0;rt.value=v?(v*11.664).toFixed(0):'';busy=false;if(window.calc)calc()}
+rt.addEventListener('input',toGram);
+rg.addEventListener('input',toTola);
+setInterval(function(){if(document.activeElement!=rg&&rt.value)rg.value=(+rt.value/11.664).toFixed(2)},1000);
+toGram();
+})();
+</script>
