@@ -533,3 +533,28 @@ setInterval(setup,500);
 })();
 </script>
 </html>
+<script>
+setInterval(function(){
+  var wrap=document.getElementById('photoPreviewWrap');
+  if(!wrap) return;
+  var cross=wrap.querySelector('button');
+  if(!cross || cross.dataset.fixed) return;
+  cross.dataset.fixed='1';
+  cross.onclick=function(){
+    // amar preview ta lukao
+    wrap.style.display='none';
+    var myImg=wrap.querySelector('img');
+    if(myImg) myImg.src='';
+    // asol photo input ar data puro muche dao
+    document.querySelectorAll('.iphoto').forEach(function(inp){
+      inp.value='';
+      delete inp.dataset.photo;
+    });
+    // app er nijer preview tao muche dao
+    document.querySelectorAll('.iprev').forEach(function(p){
+      p.src='';
+      p.style.display='none';
+    });
+  };
+},500);
+</script>
