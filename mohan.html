@@ -432,11 +432,9 @@ sel.id='dateTypeSel';
 sel.style.cssText='margin:6px 0;padding:8px;border-radius:8px;width:100%';
 sel.innerHTML='<option value="BS">🇳🇵 Nepali Date (BS)</option><option value="AD">🇬🇧 English Date (AD)</option>';
 sel.value=localStorage.getItem('dateType')||'BS';
-
 var info=document.createElement('div');
 info.id='dateTypeInfo';
 info.style.cssText='font-size:13px;color:#666;margin-bottom:6px';
-
 function place(){
   var d=document.querySelector('input[type="date"]');
   if(!d) return;
@@ -478,44 +476,60 @@ setInterval(function(){
 function setup(){
   var orig=document.querySelector('input[type="file"]');
   if(!orig || document.getElementById('camBtn')) return;
-
   orig.style.display='none';
-
   var cam=document.createElement('input');
   cam.type='file'; cam.accept='image/*'; cam.setAttribute('capture','environment');
   cam.style.display='none';
-
   var gal=document.createElement('input');
   gal.type='file'; gal.accept='image/*';
   gal.style.display='none';
-
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:6px;margin:4px 0';
+  var camBtn=document.createElement('button');
+  camBtn.id='camBtn'; camBtn.type='button';
+  camBtn.textContent='📷 Camera';
+  camBtn.style.cssText='flex:1;padding:8px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:14px';
+  camBtn.onclick=function(){ cam.click(); };
+  var galBtn=document.createElement('button');
+  galBtn.id='galBtn'; galBtn.type='button';
+  galBtn.textContent='🖼️ Gallery';
+  galBtn.style.cssText='flex:1;padding:8px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:14px';
+  galBtn.onclick=function(){ gal.click(); };
+  row.appendChild(camBtn);
+  row.appendChild(galBtn);
+  var wrap=document.createElement('div');
+  wrap.id='photoPreviewWrap';
+  wrap.style.cssText='position:relative;display:none;width:90px;margin-top:6px';
+  var img=document.createElement('img');
+  img.style.cssText='width:90px;height:90px;object-fit:cover;border-radius:8px;display:block';
+  var cross=document.createElement('button');
+  cross.type='button'; cross.textContent='✖';
+  cross.style.cssText='position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:none;background:#e74c3c;color:#fff;font-size:11px;line-height:1';
+  cross.onclick=function(){
+    orig.value='';
+    wrap.style.display='none';
+    img.src='';
+  };
+  wrap.appendChild(img);
+  wrap.appendChild(cross);
   function pass(fileInput){
     if(!fileInput.files.length) return;
     var dt=new DataTransfer();
     dt.items.add(fileInput.files[0]);
     orig.files=dt.files;
     orig.dispatchEvent(new Event('change',{bubbles:true}));
+    img.src=URL.createObjectURL(fileInput.files[0]);
+    wrap.style.display='block';
+    fileInput.value='';
   }
   cam.onchange=function(){ pass(cam); };
   gal.onchange=function(){ pass(gal); };
-
-  var camBtn=document.createElement('button');
-  camBtn.id='camBtn'; camBtn.type='button';
-  camBtn.textContent='📷 Camera';
-  camBtn.style.cssText='padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:15px';
-  camBtn.onclick=function(){ cam.click(); };
-
-  var galBtn=document.createElement('button');
-  galBtn.id='galBtn'; galBtn.type='button';
-  galBtn.textContent='🖼️ Gallery';
-  galBtn.style.cssText='padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:15px';
-  galBtn.onclick=function(){ gal.click(); };
-
-  orig.parentNode.insertBefore(cam,orig.nextSibling);
-  orig.parentNode.insertBefore(gal,orig.nextSibling);
-  orig.parentNode.insertBefore(camBtn,orig.nextSibling);
-  orig.parentNode.insertBefore(galBtn,orig.nextSibling);
+  orig.parentNode.insertBefore(row,orig.nextSibling);
+  orig.parentNode.insertBefore(wrap,row.nextSibling);
+  orig.parentNode.appendChild(cam);
+  orig.parentNode.appendChild(gal);
 }
 setInterval(setup,500);
 })();
 </script>
+</html>
