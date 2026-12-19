@@ -618,3 +618,62 @@ window.addEventListener('click',function(e){
 })();
 </script>
 </html>
+<script>
+(function(){
+/* 1. PROTTEK item e Camera/Gallery */
+function fixPhotos(){
+  document.querySelectorAll('.ib').forEach(function(b){
+    if(b.querySelector('.camRow')) return;
+    var inp=b.querySelector('.iphoto');
+    if(!inp) return;
+    inp.style.display='none';
+    var row=document.createElement('div');
+    row.className='camRow';
+    row.style.cssText='display:flex;gap:6px;margin:4px 0';
+    function mk(txt,cap){
+      var btn=document.createElement('button');
+      btn.type='button';btn.textContent=txt;
+      btn.style.cssText='flex:1;padding:8px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:14px;color:#000';
+      var f=document.createElement('input');
+      f.type='file';f.accept='image/*';
+      if(cap)f.setAttribute('capture','environment');
+      f.style.display='none';
+      f.onchange=function(){
+        if(!f.files.length)return;
+        var dt=new DataTransfer();dt.items.add(f.files[0]);
+        inp.files=dt.files;
+        inp.dispatchEvent(new Event('change',{bubbles:true}));
+        f.value='';
+      };
+      btn.onclick=function(){f.click()};
+      row.appendChild(btn);row.appendChild(f);
+      return btn;
+    }
+    mk('📷 Camera',true);
+    mk('🖼️ Gallery',false);
+    inp.parentNode.insertBefore(row,inp);
+  });
+}
+setInterval(fixPhotos,500);
+
+/* 2. WhatsApp button - anchor diye kholo, block hobe na */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');
+  if(!b||b.innerText.indexOf('WhatsApp')<0) return;
+  e.preventDefault();e.stopPropagation();
+  var card=b.closest('.c');if(!card)return;
+  var t=card.innerText;
+  var ph=(t.match(/9\d{9}/)||[''])[0];
+  function n(r){var m=t.match(r);return m?+m[1].replace(/,/g,''):0}
+  var tot=n(/Total Rs\.([\d,]+)/),due=n(/Due Rs\.([\d,]+)/);
+  var del=(t.match(/Delivery\s+([^\n]+)/)||['',''])[1];
+  if(!ph){alert('Phone number pelam na');return}
+  var msg='नमस्ते, मोहन ज्वेलर्सबाट।\nतपाईंको अर्डर कन्फर्म भयो।\nडेलिभरी मिति: '+del+'\nजम्मा: रु. '+tot+'\nअग्रिम: रु. '+(tot-due)+'\nबाँकी रकम: रु. '+due+'\nसामान लिन आउँदा यो गोप्य कोड देखाउनुहोला।\nकोड बिना सामान दिइने छैन। धन्यवाद।';
+  var url='https://wa.me/977'+ph+'?text='+encodeURIComponent(msg);
+  var a=document.createElement('a');
+  a.href=url;a.target='_blank';a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){if(!document.hidden)window.location.href=url},800);
+},true);
+})();
+</script>
