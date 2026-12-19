@@ -541,16 +541,13 @@ setInterval(function(){
   if(!cross || cross.dataset.fixed) return;
   cross.dataset.fixed='1';
   cross.onclick=function(){
-    // amar preview ta lukao
     wrap.style.display='none';
     var myImg=wrap.querySelector('img');
     if(myImg) myImg.src='';
-    // asol photo input ar data puro muche dao
     document.querySelectorAll('.iphoto').forEach(function(inp){
       inp.value='';
       delete inp.dataset.photo;
     });
-    // app er nijer preview tao muche dao
     document.querySelectorAll('.iprev').forEach(function(p){
       p.src='';
       p.style.display='none';
@@ -560,53 +557,64 @@ setInterval(function(){
 </script>
 <script>
 (function(){
-function addKarBijak(){
-  document.querySelectorAll('#list .c').forEach(function(card){
-    if(card.querySelector('.karBijakBtn')) return;
-    var oldBtn=null, idx=-1;
-    card.querySelectorAll('button').forEach(function(b){
-      if(b.innerText.indexOf('Final Bill')>=0) oldBtn=b;
-      var oc=b.getAttribute('onclick')||'';
-      var m=oc.match(/edit\((\d+)\)/);
-      if(m) idx=+m[1];
-    });
-    if(!oldBtn || idx<0 || !window.O) return;
-    var btn=document.createElement('button');
-    btn.className='karBijakBtn g';
-    btn.type='button';
-    btn.innerText='🧾 Kar Bijak';
-    btn.onclick=function(e){
-      e.preventDefault(); e.stopPropagation();
-      var o=O[idx];
-      if(!o) return;
-      var rate=+o.rate||0;
-      var perGram=rate?(rate/11.664).toFixed(2):'';
-      var rows='';
-      (o.data||[]).forEach(function(d){
-        var desc=d.n;
-        if(d.ja) desc+=' (Jala: '+d.ja+')';
-        if(d.st) desc+=' (Stone: '+d.st+')';
-        rows+='<tr><td>'+desc+'</td><td>'+d.k+'K</td><td>'+(+d.gm||0).toFixed(3)+'</td><td>'+(+d.jl||0).toFixed(2)+'</td><td>'+(+d.lal||0).toFixed(2)+'</td><td>'+perGram+'</td><td style="text-align:right">'+Math.round(d.t).toLocaleString('en-IN')+'</td></tr>';
-      });
-      if(!rows){
-        rows='<tr><td>'+(o.item||'')+'</td><td></td><td></td><td></td><td></td><td>'+perGram+'</td><td style="text-align:right">'+(+o.total||0).toLocaleString('en-IN')+'</td></tr>';
-      }
-      var tot=+o.total||0;
-      var disc=+o.discount||0;
-      var karYogya=tot-disc;
-      var seep=Math.round(karYogya*0.005);
-      var grand=karYogya+seep;
-      var advCash=+o.advCash||0, advQR=+o.advQR||0;
-      var advGold=+o.advGold||0, advGoldVal=Math.round((rate*advGold)/100);
-      var payC=+o.payCash||0, payQ=+o.payQR||0;
-      var baina=advCash+advQR+advGoldVal+payC+payQ;
-      var due=grand-baina;
-      var today=new Date();
-      var bsToday=ad2bs(today.toISOString().slice(0,10));
-      var miti=bsToday.y+' '+BM[bsToday.m]+' '+bsToday.d;
-      var orderMiti='';
-      if(o.odate){var ob=ad2bs(o.odate);orderMiti=ob.y+' '+BM[ob.m]+' '+ob.d;}
-      var w=window.open('','_blank');
-      w.document.write('<html><head><title>Kar Bijak</title><style>@page{size:A5;margin:0}body{margin:0;font-family:sans-serif}.bill{width:148mm;min-height:210mm;padding:6mm;box-sizing:border-box;font-size:13px}.top{display:flex;justify-content:space-between}.top h1{margin:0;font-size:26px}.box{border:1px solid #000}.box td{border:1px solid #000;padding:4px 6px}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{border:1px solid #000;padding:5px}.r{text-align:right}.c{text-align:center}.sign{display:flex;justify-content:space-between;margin-top:28px}</style></head><body><div class=bill>'
-      +'<div class=top><div><div class=c>कर विजक</div><h1>मोहन ज्वेलर्स</h1><div class=c>बौद्धबजार, काठमाडौं</div></div>'
-      +'<table class=box style="width:58%"><tr><td>फोन नं. ०१-४५८६०२०</td><td>बिल नं. '+(O.length-
+setInterval(function(){
+  document.querySelectorAll('.karBijakBtn').forEach(function(b){b.style.display='none'});
+},500);
+window.addEventListener('click',function(e){
+  var b=e.target.closest('button');
+  if(!b||b.innerText.indexOf('Final Bill')<0) return;
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  var card=b.closest('.c'); if(!card) return;
+  var idx=-1;
+  card.querySelectorAll('button').forEach(function(x){
+    var oc=x.getAttribute('onclick')||'';
+    var m=oc.match(/edit\((\d+)\)/);
+    if(m) idx=+m[1];
+  });
+  if(idx<0||!window.O) return;
+  var o=O[idx];
+  var rate=+o.rate||0;
+  var perGram=rate?(rate/11.664).toFixed(2):'';
+  var rows='';
+  (o.data||[]).forEach(function(d,i){
+    var desc=d.n;
+    if(d.ja) desc+=' (Jala: '+d.ja+')';
+    if(d.st) desc+=' (Stone: '+d.st+')';
+    rows+='<tr><td>'+(i+1)+'</td><td>'+desc+'</td><td>'+(+d.gm||0).toFixed(3)+' Gram</td><td>'+perGram+'</td><td>'+(+d.jl||0).toFixed(2)+' Lal</td><td style="text-align:right">Rs.'+Math.round(d.t).toLocaleString('en-IN')+'</td></tr>';
+  });
+  if(!rows){
+    rows='<tr><td>1</td><td>'+(o.item||'')+'</td><td></td><td>'+perGram+'</td><td></td><td style="text-align:right">Rs.'+(+o.total||0).toLocaleString('en-IN')+'</td></tr>';
+  }
+  var tot=+o.total||0;
+  var tax=Math.round(tot*0.005);
+  var grand=tot+tax;
+  var advCash=+o.advCash||0, advQR=+o.advQR||0;
+  var advGold=+o.advGold||0, advGoldVal=Math.round((rate*advGold)/100);
+  var payC=+o.payCash||0, payQ=+o.payQR||0;
+  var paid=advCash+advQR+advGoldVal+payC+payQ;
+  var due=grand-paid;
+  var today=new Date();
+  var bsToday=ad2bs(today.toISOString().slice(0,10));
+  var miti=bsToday.y+' '+BM[bsToday.m]+' '+bsToday.d;
+  var orderMiti='';
+  if(o.odate){var ob=ad2bs(o.odate);orderMiti=ob.y+' '+BM[ob.m]+' '+ob.d;}
+  var w=window.open('','_blank');
+  w.document.write('<html><head><title>Final Bill</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px}.r{text-align:right}h2{text-align:center}</style></head><body>'
+  +'<h2>MOHAN JEWELLERS</h2><p style="text-align:center">Boudhabazar, Kathmandu | Phone: 01-4586020 | PAN: 302203055</p>'
+  +'<p><b>Customer:</b> '+o.name+'<br><b>Phone:</b> '+(o.phone||'')+'<br><b>Address:</b> '+(o.address||'')+'<br><b>Order Miti:</b> '+orderMiti+' | <b>Miti:</b> '+miti+' | <b>Bill No:</b> '+(O.length-idx)+'</p>'
+  +'<table><tr><th>#</th><th>Item</th><th>Weight</th><th>Rate (per Gram)</th><th>Jharti</th><th>Amount</th></tr>'+rows
+  +'<tr><td colspan="5" class="r"><b>Total</b></td><td class="r"><b>Rs.'+tot.toLocaleString('en-IN')+'</b></td></tr>'
+  +'<tr><td colspan="5" class="r">Tax 0.5%</td><td class="r">Rs.'+tax.toLocaleString('en-IN')+'</td></tr>'
+  +'<tr><td colspan="5" class="r"><b>Grand Total</b></td><td class="r"><b>Rs.'+grand.toLocaleString('en-IN')+'</b></td></tr>'
+  +'<tr><td colspan="5" class="r">Advance Cash</td><td class="r">Rs.'+advCash.toLocaleString('en-IN')+'</td></tr>'
+  +'<tr><td colspan="5" class="r">Advance QR</td><td class="r">Rs.'+advQR.toLocaleString('en-IN')+'</td></tr>'
+  +'<tr><td colspan="5" class="r">Advance Gold ('+advGold+' Lal)</td><td class="r">Rs.'+advGoldVal.toLocaleString('en-IN')+'</td></tr>'
+  +'<tr><td colspan="5" class="r">Final Payment</td><td class="r">Rs.'+(payC+payQ).toLocaleString('en-IN')+'</td></tr>'
+  +'<tr><td colspan="5" class="r"><b>Due</b></td><td class="r"><b>Rs.'+due.toLocaleString('en-IN')+'</b></td></tr>'
+  +'</table><br><br><div>Customer Sign: ................ <span style="float:right">Seller Sign: ................</span></div>'
+  +'<script>window.print()<\/script></body></html>');
+  w.document.close();
+},true);
+})();
+</script>
+</html>
