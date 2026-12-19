@@ -677,3 +677,14 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+setInterval(function(){
+  var old=document.getElementById('camBtn');
+  if(old){
+    var row=old.parentNode;
+    if(row) row.style.display='none';
+    var gal=document.getElementById('galBtn');
+    if(gal) gal.style.display='none';
+  }
+},500);
+</script>
