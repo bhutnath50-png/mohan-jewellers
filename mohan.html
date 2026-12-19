@@ -236,3 +236,26 @@ setInterval(function(){if(document.activeElement!=rg&&rt.value)rg.value=(+rt.val
 toGram();
 })();
 </script>
+<script>
+(function(){
+var newItems=['Bhutil','Aalong','Manage Aalong','Ghau','Jantar'];
+function fixSel(sel){
+ if(!sel)return;
+ for(var i=0;i<sel.options.length;i++){
+   if(sel.options[i].text=='Churi'){sel.options[i].text='Chura';sel.options[i].value='Chura'}
+ }
+ newItems.forEach(function(n){
+   var ex=false;
+   for(var j=0;j<sel.options.length;j++)if(sel.options[j].text==n)ex=true;
+   if(!ex){var o=document.createElement('option');o.text=n;sel.add(o)}
+ });
+}
+document.querySelectorAll('.it').forEach(fixSel);
+var oldAdd=addItem;
+addItem=function(){
+ oldAdd();
+ var bs=document.querySelectorAll('.ib');
+ fixSel(bs[bs.length-1].querySelector('.it'));
+};
+})();
+</script>
