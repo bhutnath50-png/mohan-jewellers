@@ -259,3 +259,61 @@ addItem=function(){
 };
 })();
 </script>
+<script>
+(function(){
+var silverItems=['Silver Genji','Silver Payel','Silver Chain','Silver Kali','Silver Thala'];
+var oldIc=ic;
+ic=function(b){
+ var c=oldIc(b);
+ var sr=b.querySelector('.srate');
+ if(sr&&+sr.value){
+   var r=+sr.value;
+   c.silverRate=r;
+   c.t=r*c.lal/100*c.k/24+r*c.jl/100*c.k/24+c.ja+c.st;
+ }
+ return c;
+};
+edit=function(i){
+ var o=O[i];
+ if(o.data){
+   var tot=0,x='';
+   for(var j=0;j<o.data.length;j++){
+     var d=o.data[j],nw=prompt((j+1)+'. '+d.n+' Order '+d.lal+' Lal Final Weight Lal',d.lal);
+     if(nw===null)return;
+     d.lal=+nw;d.gm=(d.lal/100*11.664).toFixed(3);d.jl=(d.lal*d.jp/100).toFixed(2);
+     var r=+d.silverRate||+o.rate||0;
+     d.t=r*d.lal/100*d.k/24+r*d.jl/100*d.k/24+d.ja+d.st;tot+=d.t;
+     x+=d.n+' '+d.k+'K '+d.lal+' Lal Jharti '+d.jp+'% Rs.'+Math.round(d.t)+'; ';
+   }
+   o.item=x;o.total=Math.round(tot);
+ }else{
+   var tt=prompt('Final Total Rs.',o.total);if(tt===null)return;o.total=+tt;
+ }
+ o.due=o.total-(o.advCash||0)-(o.advQR||0)-agv(o)-(o.payCash||0)-(o.payQR||0);upd(o);
+ alert('Total Rs.'+o.total+' Due Rs.'+o.due);
+};
+function addSilverItem(){
+ addItem();
+ var bs=document.querySelectorAll('.ib'),b=bs[bs.length-1];
+ var sel=b.querySelector('.it');
+ sel.innerHTML='';
+ silverItems.forEach(function(n){var o=document.createElement('option');o.text=n;sel.add(o)});
+ var ka=b.querySelector('.ka');if(ka){ka.value='24'}
+ var st=b.querySelector('.st');if(st)st.closest('div').style.display='none';
+ var tag=document.createElement('div');
+ tag.innerHTML='<label>Silver Rate Per Tola (Manual)</label><input class="srate" type="number" oninput="calc()" placeholder="Silver Rate">';
+ b.insertBefore(tag,b.children[1]);
+ var hd=document.createElement('div');
+ hd.style.cssText='color:#ccc;font-size:12px;font-weight:bold';
+ hd.innerText='SILVER ITEM';
+ b.insertBefore(hd,b.firstChild);
+ calc();
+}
+var btn=document.createElement('button');
+btn.className='bl';btn.type='button';btn.innerText='+ Silver Item';
+btn.onclick=addSilverItem;
+var addBtn=null;
+document.querySelectorAll('button').forEach(function(x){if(x.innerText.indexOf('+ Add Item')>=0)addBtn=x});
+if(addBtn)addBtn.parentNode.insertBefore(btn,addBtn.nextSibling);
+})();
+</script>
