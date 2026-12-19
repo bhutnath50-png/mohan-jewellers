@@ -383,3 +383,46 @@ save=function(){
 };
 })();
 </script>
+<script>
+(function(){
+function tomorrowStr(){
+ var d=new Date();d.setDate(d.getDate()+1);
+ var m=''+(d.getMonth()+1),day=''+d.getDate();
+ if(m.length<2)m='0'+m;if(day.length<2)day='0'+day;
+ return d.getFullYear()+'-'+m+'-'+day;
+}
+function checkTomorrow(){
+ var tm=tomorrowStr(),list=O.filter(function(o){return o.ddate==tm});
+ var old=document.getElementById('tomBanner');
+ if(old)old.remove();
+ if(!list.length)return;
+ var items=list.map(function(o){return '• '+o.name+' '+(o.phone||'')+' - '+(o.item||'').replace(/<[^>]+>/g,' ').slice(0,60)+' - Due Rs.'+o.due}).join('<br>');
+ var div=document.createElement('div');
+ div.id='tomBanner';
+ div.style.cssText='background:#e53935;color:#fff;border-radius:12px;padding:14px;margin-bottom:12px;font-weight:bold';
+ div.innerHTML='🔔 KALKE DELIVERY ('+list.length+' ta)<br><span style="font-weight:normal">'+items+'</span>';
+ var main=document.getElementById('main');
+ if(main)main.insertBefore(div,main.firstChild);
+ var key='tomNotified_'+tm;
+ if(window.Notification&&Notification.permission=='granted'&&!localStorage.getItem(key)){
+   localStorage.setItem(key,'1');
+   new Notification('Kalke Delivery: '+list.length+' ta order',{body:list.map(function(o){return o.name+' - Due Rs.'+o.due}).join('\n')});
+ }
+}
+var oldRender=render;
+render=function(){oldRender();checkTomorrow()};
+var dash=document.querySelector('#main .c');
+if(dash){
+ var btn=document.createElement('button');
+ btn.className='bl';btn.type='button';btn.innerText='🔔 Delivery Reminder On Koro';
+ btn.onclick=function(){
+   if(!window.Notification){alert('Ei browser e notification hobe na');return}
+   Notification.requestPermission().then(function(p){
+     if(p=='granted'){alert('Reminder On! Kalke delivery thakle app khullei notification asbe');checkTomorrow()}
+     else alert('Notification Allow koro');
+   });
+ };
+ dash.appendChild(btn);
+}
+})();
+</script>
