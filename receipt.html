@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bandhaki Receipt</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;padding:16px;max-width:480px;margin:auto}
+input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0;box-sizing:border-box}
+button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:8px;background:#f5c542;font-weight:bold}
+#qr{background:#fff;padding:16px;display:none;justify-content:center;border-radius:12px}
+.card{background:#222;padding:16px;border-radius:12px;line-height:1.8}
+</style>
+</head>
+<body>
+
+<div id="maker">
+<h2>🔐 Bandhaki QR Receipt</h2>
+<input id="name" placeholder="Customer er naam">
+<input id="mobile" placeholder="Mobile number">
+<input id="gram" placeholder="Sona koto gram">
+<input id="loan" placeholder="Loan koto taka">
+<input id="interest" placeholder="Byaj % (mas e)">
+<input id="date" type="date">
+<input id="code" placeholder="Code / PIN (6 digit)">
+<button onclick="makeCode()">🎲 Notun Code Banau</button>
+<button onclick="makeQR()">QR Banau</button>
+<div id="qr"></div>
+<p id="msg"></p>
+<button id="wa" style="display:none" onclick="sendWA()">WhatsApp e Pathau</button>
+</div>
+
+<div id="viewer" style="display:none">
+<h2>🧾 Apnar Receipt</h2>
+<input id="pin" placeholder="PIN / Code dao" inputmode="numeric">
+<button onclick="openReceipt()">Hisab Dekho</button>
+<div id="result"></div>
+</div>
+
+<script>
+let lastLink = "";
+
+function makeCode(){
+  document.getElementById('code').value =
+    Math.floor(100000 + Math.random()*900000);
+}
+
+function makeQR(){
+  const pin = document.getElementById('code').value.trim();
+  if(pin.length < 4){ alert("Age code / PIN dao"); return; }
+
+  const data = {
+    name: nameEl(), mobile: val('mobile'), gram: val('gram'),
+    loan: val('loan'), interest: val('interest'), date: val('date')
+  };
+  function nameEl(){ return val('name'); }
+  function val(id){ return document.getElementById(id).value.trim(); }
+
+  const locked = CryptoJS.AES.encrypt(JSON.stringify(data), pin).toString();
+  lastLink = location.origin + location.pathname + "#d=" + encodeURIComponent(locked);
+
+  const box = document.getElementById('qr');
+  box.innerHTML = ""; box.style.display = "flex";
+  new QRCode(box, {text: lastLink, width: 260, height: 260});
+
+  document.getElementById('msg').innerText =
+    "QR toiri. Customer ke PIN ta mukhe bolo: " + pin;
+  document.getElementById('wa').style.display = "block";
+}
+
+function sendWA(){
+  const text = "Apnar Bandhaki receipt er QR / link:\n" + lastLink +
+    "\nPIN ta dokan theke jene neben.";
+  window.open("https://wa.me/?text=" + encodeURIComponent(text));
+}
+
+function openReceipt(){
+  const pin = document.getElementById('pin').value.trim();
+  const locked = decodeURIComponent(location.hash.slice(3));
+  try{
+    const text = CryptoJS.AES.decrypt(locked, pin).toString(CryptoJS.enc.Utf8);
+    const d = JSON.parse(text);
+    document.getElementById('result').innerHTML =
+      `<div class="card">
+       Naam: <b>${d.name}</b><br>
+       Mobile: ${d.mobile}<br>
+       Sona: ${d.gram} gram<br>
+       Loan: Rs ${d.loan}<br>
+       Byaj: ${d.interest}% / mas<br>
+       Tarikh: ${d.date}
+       </div>`;
+  }catch(e){
+    document.getElementById('result').innerText = "❌ PIN bhul ache";
+  }
+}
+
+if(location.hash.startsWith("#d=")){
+  document.getElementById('maker').style.display = "none";
+  document.getElementById('viewer').style.display = "block";
+}
+</script>
+</body>
+</html>
